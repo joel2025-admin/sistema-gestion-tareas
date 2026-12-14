@@ -1,0 +1,216 @@
+// Lógica de la interfaz del Sistema de gestión de tareas. Consume la API en /api/tareas.
+const API = '/api/tareas';
+const $ = (id) => document.getElementById(id);
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const ESTADOS = ['Pendiente', 'En progreso', 'Completada'];
+
+const el = {
+  lista: $('lista-tareas'), cargando: $('cargando'), vacio: $('vacio'),
+  banner: $('banner-error'), textoError: $('texto-error'), reintentar: $('btn-reintentar'),
+  form: $('form-tarea'), tituloForm: $('titulo-formulario'), errores: $('errores-formulario'),
+  guardar: $('btn-guardar'), cancelar: $('btn-cancelar'), idTarea: $('tarea-id'),
+  buscar: $('buscar'), fEstado: $('filtro-estado'), fPrioridad: $('filtro-prioridad'), toast: $('toast'),
+};
+const campos = ['titulo', 'descripcion', 'responsable', 'prioridad', 'estado', 'fecha_limite'];
+
+let tareasVisibles = [];
+let temporizadorBusqueda;
+let temporizadorToast;
+
+const esc = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+function formatoFecha(texto) {
+  const [a, m, d] = texto.split('-').map(Number);
+  return `${d} ${MESES[m - 1]} ${a}`;
+}
+
+function hoyLocal() {
+  const f = new Date();
+  return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+}
+
+// Llamada a la API con manejo uniforme de errores (de red, del servidor y de validación).
+async function solicitar(url, opciones = {}) {
+  let respuesta;
+  try {
+    respuesta = await fetch(url, {
+      ...opciones,
+      headers: { 'Content-Type': 'application/json', ...opciones.headers },
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.');
+  }
+  const datos = await respuesta.json().catch(() => ({}));
+  if (!respuesta.ok) {
+    const error = new Error(datos.error || `El servidor respondió con un error (código ${respuesta.status}).`);
+    error.detalles = datos.detalles || [];
+    throw error;
+  }
+  return datos;
+}
+
+function mostrarToast(mensaje, tipo = 'ok') {
+  el.toast.textContent = mensaje;
+  el.toast.className = `toast ${tipo === 'error' ? 'error' : ''}`;
+  el.toast.hidden = false;
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => { el.toast.hidden = true; }, 3500);
+}
+
+function actualizarMetricas(todas) {
+  const cuenta = (estado) => todas.filter((t) => t.estado === estado).length;
+  const total = todas.length;
+  const [pend, prog, comp] = ESTADOS.map(cuenta);
+  $('m-total').textContent = total;
+  $('m-pendientes').textContent = pend;
+  $('m-progreso').textContent = prog;
+  $('m-completadas').textContent = comp;
+  const pct = (n) => (total ? `${(n / total) * 100}%` : '0%');
+  $('seg-completada').style.width = pct(comp);
+  $('seg-progreso').style.width = pct(prog);
+  $('seg-pendiente').style.width = pct(pend);
+}
+
+function dibujarLista() {
+  el.vacio.hidden = tareasVisibles.length > 0;
+  el.lista.innerHTML = tareasVisibles.map((t) => {
+    const vencida = t.fecha_limite && t.estado !== 'Completada' && t.fecha_limite < hoyLocal();
+    const opciones = ESTADOS.map((e) => `<option${e === t.estado ? ' selected' : ''}>${e}</option>`).join('');
+    return `
+      <li class="tarea prio-${t.prioridad.toLowerCase()}${t.estado === 'Completada' ? ' completada' : ''}" data-id="${t.id}">
+        <div class="tarea-cabecera">
+          <h3 class="tarea-titulo">${esc(t.titulo)}</h3>
+          <span class="etiqueta">Prioridad ${esc(t.prioridad.toLowerCase())}</span>
+        </div>
+        ${t.descripcion ? `<p class="tarea-desc">${esc(t.descripcion)}</p>` : ''}
+        <p class="tarea-meta">
+          <span>Responsable: ${esc(t.responsable) || 'Sin asignar'}</span>
+          <span class="${vencida ? 'vencida' : ''}">${t.fecha_limite ? `${vencida ? 'Venció el' : 'Vence el'} ${formatoFecha(t.fecha_limite)}` : 'Sin fecha límite'}</span>
+        </p>
+        <div class="tarea-acciones">
+          <select data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
+          <button type="button" class="btn btn-secundario btn-chico" data-accion="editar">Editar</button>
+          <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar">Eliminar</button>
+        </div>
+      </li>`;
+  }).join('');
+}
+
+async function cargar() {
+  el.cargando.hidden = false;
+  el.vacio.hidden = true;
+  const params = new URLSearchParams();
+  if (el.buscar.value.trim()) params.set('q', el.buscar.value.trim());
+  if (el.fEstado.value) params.set('estado', el.fEstado.value);
+  if (el.fPrioridad.value) params.set('prioridad', el.fPrioridad.value);
+  try {
+    const [filtradas, todas] = await Promise.all([solicitar(`${API}?${params}`), solicitar(API)]);
+    tareasVisibles = filtradas.tareas;
+    actualizarMetricas(todas.tareas);
+    dibujarLista();
+    el.banner.hidden = true;
+  } catch (error) {
+    el.textoError.textContent = error.message;
+    el.banner.hidden = false;
+    el.lista.innerHTML = '';
+  } finally {
+    el.cargando.hidden = true;
+  }
+}
+
+function reiniciarFormulario() {
+  el.form.reset();
+  el.idTarea.value = '';
+  el.errores.hidden = true;
+  el.tituloForm.textContent = 'Nueva tarea';
+  el.guardar.textContent = 'Crear tarea';
+  el.cancelar.hidden = true;
+}
+
+function mostrarErroresFormulario(error) {
+  const mensajes = error.detalles?.length ? error.detalles : [error.message];
+  el.errores.innerHTML = mensajes.map((m) => `<li>${esc(m)}</li>`).join('');
+  el.errores.hidden = false;
+}
+
+el.form.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const cuerpo = Object.fromEntries(campos.map((c) => [c, $(c).value]));
+  cuerpo.fecha_limite = cuerpo.fecha_limite || null;
+  const id = el.idTarea.value;
+  el.guardar.disabled = true;
+  el.errores.hidden = true;
+  try {
+    const datos = await solicitar(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', body: JSON.stringify(cuerpo) });
+    reiniciarFormulario();
+    mostrarToast(datos.mensaje);
+    await cargar();
+  } catch (error) {
+    mostrarErroresFormulario(error);
+  } finally {
+    el.guardar.disabled = false;
+  }
+});
+
+el.cancelar.addEventListener('click', reiniciarFormulario);
+el.reintentar.addEventListener('click', cargar);
+
+function editar(tarea) {
+  campos.forEach((c) => { $(c).value = tarea[c] ?? ''; });
+  el.idTarea.value = tarea.id;
+  el.tituloForm.textContent = 'Editar tarea';
+  el.guardar.textContent = 'Guardar cambios';
+  el.cancelar.hidden = false;
+  el.errores.hidden = true;
+  el.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('titulo').focus();
+}
+
+async function eliminar(tarea) {
+  if (!window.confirm(`¿Seguro que quieres eliminar la tarea «${tarea.titulo}»? Esta acción no se puede deshacer.`)) return;
+  try {
+    const datos = await solicitar(`${API}/${tarea.id}`, { method: 'DELETE' });
+    if (el.idTarea.value === String(tarea.id)) reiniciarFormulario();
+    mostrarToast(datos.mensaje);
+  } catch (error) {
+    mostrarToast(error.message, 'error');
+  }
+  await cargar();
+}
+
+async function cambiarEstado(tarea, estado) {
+  try {
+    const datos = await solicitar(`${API}/${tarea.id}/estado`, { method: 'PATCH', body: JSON.stringify({ estado }) });
+    mostrarToast(datos.mensaje);
+  } catch (error) {
+    mostrarToast(error.message, 'error');
+  }
+  await cargar();
+}
+
+const tareaDe = (nodo) => tareasVisibles.find((t) => t.id === Number(nodo.closest('.tarea')?.dataset.id));
+
+el.lista.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('button[data-accion]');
+  const tarea = boton && tareaDe(boton);
+  if (!tarea) return;
+  if (boton.dataset.accion === 'editar') editar(tarea);
+  if (boton.dataset.accion === 'eliminar') eliminar(tarea);
+});
+
+el.lista.addEventListener('change', (evento) => {
+  const selector = evento.target.closest('select[data-accion="estado"]');
+  const tarea = selector && tareaDe(selector);
+  if (tarea) cambiarEstado(tarea, selector.value);
+});
+
+el.buscar.addEventListener('input', () => {
+  clearTimeout(temporizadorBusqueda);
+  temporizadorBusqueda = setTimeout(cargar, 300);
+});
+el.fEstado.addEventListener('change', cargar);
+el.fPrioridad.addEventListener('change', cargar);
+
+cargar();

@@ -1,0 +1,77 @@
+# Integración continua (CI) del Sistema de gestión de tareas.
+# Se ejecuta en cada push y pull request hacia las ramas main y develop.
+#
+# ¿Usas GitLab CI? Crea un archivo ".gitlab-ci.yml" con esta equivalencia:
+#   stages: [pruebas, construccion]
+#   pruebas-backend:
+#     stage: pruebas
+#     image: node:22-alpine
+#     script:
+#       - cd backend && npm ci && npm run lint && npm test
+#     rules:
+#       - if: '$CI_COMMIT_BRANCH =~ /^(main|develop)$/ || $CI_PIPELINE_SOURCE == "merge_request_event"'
+#   construir-imagenes:
+#     stage: construccion
+#     image: docker:27
+#     services: [docker:27-dind]
+#     script:
+#       - docker build -t tareas-backend ./backend
+#       - docker build -t tareas-frontend ./frontend
+#     rules:
+#       - if: '$CI_COMMIT_BRANCH =~ /^(main|develop)$/ || $CI_PIPELINE_SOURCE == "merge_request_event"'
+name: Integración continua
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas-backend:
+    name: Validación y pruebas del backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Validar la sintaxis (lint)
+        run: npm run lint
+
+      - name: Ejecutar las pruebas automatizadas
+        run: npm test
+
+  construccion-docker:
+    name: Construcción de imágenes Docker
+    runs-on: ubuntu-latest
+    needs: pruebas-backend
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Validar la configuración de Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Construir la imagen del backend
+        run: docker build -t tareas-backend:ci ./backend
+
+      - name: Construir la imagen del frontend
+        run: docker build -t tareas-frontend:ci ./frontend

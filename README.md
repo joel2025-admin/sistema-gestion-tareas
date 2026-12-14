@@ -1,0 +1,158 @@
+# Sistema de gestión de tareas
+
+**Puesto de Trabajo Digital** para un emprendimiento u organización local (una panadería-cafetería, una tienda, una asociación, un taller…). Permite registrar tareas, asignarlas a responsables, priorizarlas, seguir su avance y ver un resumen del estado del trabajo. Todo el sistema (interfaz, API, mensajes, logs y documentación) está en español.
+
+Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: contenerización con Docker, orquestación con Docker Compose e integración continua con GitHub Actions.
+
+## Tecnologías
+
+| Capa | Tecnología |
+|------|-----------|
+| Backend | Node.js 22 + Express 4 (módulos ES) |
+| Base de datos | PostgreSQL 16 |
+| Frontend | HTML5, CSS3 y JavaScript vanilla, servido por Nginx |
+| Pruebas | Vitest + Supertest (sin servicios externos) |
+| Contenedores | Docker y Docker Compose |
+| CI | GitHub Actions |
+
+## Estructura de carpetas
+
+```
+.
+├── .github/workflows/ci.yml   # Pipeline de integración continua
+├── backend/
+│   ├── src/                   # app.js, servidor.js, repositorio.js, validacion.js, errores.js, logger.js, db.js
+│   ├── tests/                 # Pruebas automatizadas (usan un repositorio en memoria)
+│   ├── scripts/               # Validación de sintaxis (lint)
+│   ├── package.json
+│   ├── package-lock.json
+│   └── Dockerfile             # Multi-etapa, usuario no-root
+├── frontend/
+│   ├── index.html · styles.css · app.js
+│   ├── nginx.conf             # Plantilla: sirve la web y redirige /api al backend
+│   └── Dockerfile
+├── database/init.sql          # Tabla "tareas" + datos de ejemplo
+├── docker-compose.yml         # db + backend + frontend
+├── .env.example               # Variables de entorno documentadas
+├── .gitignore
+└── README.md
+```
+
+## Requisitos previos
+
+- [Docker](https://docs.docker.com/get-docker/) con Docker Compose v2 (`docker compose version`).
+- Git.
+- Opcional, solo para ejecutar las pruebas sin Docker: Node.js 20 o superior.
+
+## Puesta en marcha paso a paso
+
+1. **Clonar el repositorio**
+   ```bash
+   git clone <URL-de-tu-repositorio>
+   cd sistema-gestion-tareas
+   ```
+2. **Crear tu archivo de variables de entorno**
+   ```bash
+   cp .env.example .env
+   ```
+   Abre `.env` y cambia `POSTGRES_PASSWORD` por una contraseña propia. El archivo `.env` no se sube al repositorio.
+3. **Construir y levantar todo con un solo comando**
+   ```bash
+   docker compose up -d --build
+   ```
+   Compose espera a que la base de datos esté sana, luego inicia la API y, al final, la interfaz web.
+4. **Verificar que todo funciona**
+   ```bash
+   docker compose ps                         # los 3 servicios deben aparecer como "healthy"
+   curl http://localhost:3000/api/health     # {"estado":"ok", ... ,"baseDeDatos":"conectada"}
+   ```
+   Abre la interfaz en **http://localhost:8080** (los puertos se cambian en `.env`).
+5. **Ver los registros (logs)**
+   ```bash
+   docker compose logs -f              # todos los servicios
+   docker compose logs -f backend      # solo la API
+   ```
+6. **Detener el entorno**
+   ```bash
+   docker compose down        # detiene y elimina contenedores; conserva los datos
+   docker compose down -v     # además borra el volumen de la base de datos (reinicia con los datos de ejemplo)
+   ```
+
+> El script `database/init.sql` solo se ejecuta cuando el volumen de datos se crea por primera vez. Para volver a cargarlo, usa `docker compose down -v`.
+
+## API
+
+Prefijo `/api`. Los errores devuelven `{ "error": "mensaje", "detalles": ["..."] }`.
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/health` | Estado del servidor y de la conexión a la base de datos (200, o 503 si la base no responde) |
+| GET | `/api/tareas` | Lista tareas. Filtros opcionales: `estado`, `prioridad`, `q` (texto en título, descripción o responsable) |
+| POST | `/api/tareas` | Crea una tarea (201) |
+| PUT | `/api/tareas/:id` | Reemplaza los datos de una tarea |
+| PATCH | `/api/tareas/:id/estado` | Cambia solo el estado. Cuerpo: `{ "estado": "Completada" }` |
+| DELETE | `/api/tareas/:id` | Elimina una tarea |
+
+**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `responsable`, `prioridad` (`Baja` · `Media` · `Alta`), `estado` (`Pendiente` · `En progreso` · `Completada`), `fecha_limite` (`AAAA-MM-DD`) y `creado_en`.
+
+Ejemplo:
+```bash
+curl -X POST http://localhost:3000/api/tareas \
+  -H "Content-Type: application/json" \
+  -d '{"titulo":"Pedir cajas para delivery","responsable":"Rosa","prioridad":"Alta","fecha_limite":"2030-03-01"}'
+
+curl "http://localhost:3000/api/tareas?estado=Pendiente&q=cajas"
+```
+
+Códigos HTTP: `200` correcto · `201` creado · `400` datos o filtros inválidos · `404` tarea o ruta inexistente · `413` cuerpo demasiado grande · `500` error interno · `503` base de datos no disponible.
+
+## Pruebas y validaciones en local
+
+```bash
+cd backend
+npm ci
+npm run lint    # valida la sintaxis de todos los .js
+npm test        # 20 pruebas unitarias y de integración, sin base de datos
+```
+
+## Flujo de ramas y commits sugerido
+
+- `main`: código estable, listo para desplegar. Solo recibe cambios desde `develop` mediante Pull Request.
+- `develop`: integración del trabajo en curso.
+- `feature/<descripcion-corta>`: una rama por funcionalidad (por ejemplo `feature/filtro-por-responsable`), creada desde `develop`.
+- `fix/<descripcion-corta>`: corrección de errores.
+
+Flujo: crear la rama → hacer commits pequeños → `git push` → abrir Pull Request hacia `develop` → esperar que el CI esté en verde → revisar y fusionar.
+
+Mensajes de commit claros, en español y en infinitivo o pasado, con un prefijo opcional:
+`feat: agregar filtro por responsable` · `fix: corregir validación de fecha límite` · `docs: actualizar README` · `ci: añadir caché de dependencias`.
+
+## Integración continua (CI)
+
+El archivo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull_request` hacia `main` y `develop`, con dos trabajos:
+
+1. **Validación y pruebas del backend**: instala dependencias con `npm ci`, valida la sintaxis (`npm run lint`) y ejecuta las pruebas (`npm test`).
+2. **Construcción de imágenes Docker** (solo si el trabajo anterior pasó): valida `docker compose config` con `.env.example` y construye las imágenes del backend y del frontend para comprobar que compilan sin errores.
+
+Si usas GitLab, el propio `ci.yml` incluye comentado el `.gitlab-ci.yml` equivalente.
+
+## Resolución de incidencias comunes
+
+| Síntoma | Causa probable | Solución |
+|---------|----------------|----------|
+| `Define POSTGRES_PASSWORD en el archivo .env` | No existe `.env` o falta una variable | `cp .env.example .env` y completa los valores |
+| `port is already allocated` / puerto ocupado | Otro programa usa 3000 u 8080 | Cambia `BACKEND_PORT` o `FRONTEND_PORT` en `.env` y repite `docker compose up -d --build` |
+| `backend` queda en `unhealthy` o reiniciándose | La base no está accesible o las credenciales no coinciden | Revisa `docker compose logs backend db`. Si cambiaste `POSTGRES_PASSWORD` después de crear el volumen, ejecuta `docker compose down -v` |
+| `/api/health` responde 503 | El backend no alcanza la base de datos | Verifica que `DB_HOST=db` y que el servicio `db` esté `healthy` |
+| La web muestra «No se pudo conectar con el servidor» | El backend está caído o aún arranca | `docker compose ps` y `docker compose logs backend`; luego pulsa «Reintentar» |
+| No aparecen los datos de ejemplo | El volumen ya existía antes de `init.sql` | `docker compose down -v && docker compose up -d --build` |
+| `502 Bad Gateway` en el navegador | Nginx no encuentra al backend | Asegúrate de que `backend` esté `healthy`; reinicia con `docker compose restart frontend` |
+| El CI falla en «Instalar dependencias» | `package-lock.json` desactualizado | Ejecuta `npm install` en `backend/` y sube el nuevo `package-lock.json` |
+| Cambié el código y no veo cambios | Imagen antigua | `docker compose up -d --build` |
+
+## Seguridad
+
+- No hay credenciales ni secretos en el repositorio: todo se define mediante variables de entorno (`.env.example` documenta cada una).
+- El backend corre con un usuario sin privilegios (`node`) y las consultas SQL están parametrizadas.
+- La base de datos no se publica fuera de la red interna de Docker.
+- Antes de un despliegue real, usa contraseñas robustas y publica la web detrás de HTTPS.

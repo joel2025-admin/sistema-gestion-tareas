@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de gestión de tareas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor">
+      <h1>Sistema de gestión de tareas</h1>
+      <p>Puesto de trabajo digital de tu negocio: organiza qué hay que hacer, quién lo hace y para cuándo.</p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="resumen" aria-label="Resumen de tareas">
+      <div class="barra-avance" id="barra-avance" role="img" aria-label="Distribución de tareas por estado">
+        <span class="seg seg-completada" id="seg-completada"></span>
+        <span class="seg seg-progreso" id="seg-progreso"></span>
+        <span class="seg seg-pendiente" id="seg-pendiente"></span>
+      </div>
+      <dl class="metricas">
+        <div><dt>Total de tareas</dt><dd id="m-total">0</dd></div>
+        <div class="m-pendiente"><dt>Pendientes</dt><dd id="m-pendientes">0</dd></div>
+        <div class="m-progreso"><dt>En progreso</dt><dd id="m-progreso">0</dd></div>
+        <div class="m-completada"><dt>Completadas</dt><dd id="m-completadas">0</dd></div>
+      </dl>
+    </section>
+
+    <div id="banner-error" class="banner-error" role="alert" hidden>
+      <span id="texto-error"></span>
+      <button type="button" id="btn-reintentar" class="btn btn-secundario">Reintentar</button>
+    </div>
+
+    <div class="disposicion">
+      <aside class="panel" aria-labelledby="titulo-formulario">
+        <h2 id="titulo-formulario">Nueva tarea</h2>
+        <form id="form-tarea" novalidate>
+          <input type="hidden" id="tarea-id">
+          <label for="titulo">Título *</label>
+          <input type="text" id="titulo" maxlength="150" required placeholder="Ej.: Pedir insumos a proveedores">
+
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" rows="3" maxlength="1000" placeholder="Detalles que ayuden a completar la tarea"></textarea>
+
+          <label for="responsable">Responsable</label>
+          <input type="text" id="responsable" maxlength="100" placeholder="Nombre de la persona a cargo">
+
+          <div class="fila">
+            <div>
+              <label for="prioridad">Prioridad</label>
+              <select id="prioridad">
+                <option>Baja</option><option selected>Media</option><option>Alta</option>
+              </select>
+            </div>
+            <div>
+              <label for="estado">Estado</label>
+              <select id="estado">
+                <option>Pendiente</option><option>En progreso</option><option>Completada</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="fecha_limite">Fecha límite</label>
+          <input type="date" id="fecha_limite">
+
+          <ul id="errores-formulario" class="errores-formulario" role="alert" hidden></ul>
+
+          <div class="acciones-form">
+            <button type="submit" class="btn btn-primario" id="btn-guardar">Crear tarea</button>
+            <button type="button" class="btn btn-secundario" id="btn-cancelar" hidden>Cancelar edición</button>
+          </div>
+        </form>
+      </aside>
+
+      <section class="panel" aria-labelledby="titulo-lista">
+        <h2 id="titulo-lista">Tareas</h2>
+        <div class="filtros">
+          <div class="campo-buscar">
+            <label for="buscar">Buscar</label>
+            <input type="search" id="buscar" placeholder="Título, descripción o responsable">
+          </div>
+          <div>
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado">
+              <option value="">Todos</option><option>Pendiente</option><option>En progreso</option><option>Completada</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtro-prioridad">Prioridad</label>
+            <select id="filtro-prioridad">
+              <option value="">Todas</option><option>Alta</option><option>Media</option><option>Baja</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="cargando" class="estado-lista" role="status" hidden>Cargando tareas…</p>
+        <p id="vacio" class="estado-lista" hidden>No hay tareas con estos filtros. Crea una nueva desde el formulario o limpia la búsqueda.</p>
+        <ul id="lista-tareas" class="lista-tareas"></ul>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Dependencias y compilaciones
+node_modules/
+coverage/
+dist/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Registros y archivos del sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
