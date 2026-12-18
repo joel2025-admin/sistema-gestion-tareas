@@ -539,16 +539,16 @@ input::placeholder, textarea::placeholder { color: #91a4af; opacity: 1; }
 .app-shell--empleado .tarea-acciones .selector-estado {
   width: 100%;
   min-height: 48px;
-  border-color: #50d9ed8c;
-  background: linear-gradient(110deg, #123747, #24264a);
-  color: #b7f4f8;
+  border-color: #e0a4588c;
+  background: linear-gradient(110deg, #49301e, #3b2414);
+  color: #f2cb91;
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: inset 0 1px #ffffff12, 0 0 0 1px #50d9ed18;
+  box-shadow: inset 0 1px #fff3e012, 0 0 0 1px #e0a45818;
 }
 .app-shell--empleado .tarea-acciones .selector-estado:focus-visible {
-  border-color: #50d9ed;
-  box-shadow: 0 0 0 3px #50d9ed40;
+  border-color: #e0a458;
+  box-shadow: 0 0 0 3px #e0a45845;
 }
 @media (max-width: 760px) {
   .app-shell--empleado .filtros,
@@ -1002,4 +1002,170 @@ input::placeholder, textarea::placeholder { color: #8e9bb8; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+:root {
+  color-scheme: dark;
+  --fondo: #1f130c;
+  --superficie: #3a2618;
+  --tinta: #fff3e0;
+  --tinta-suave: #e0c9a8;
+  --borde: #6b4a30;
+  --primario: #e0a458;
+  --primario-hover: #efbd78;
+  --pendiente: #ff8a75;
+  --progreso: #edb84f;
+  --completada: #72c98a;
+  --prio-alta: #ff8a75;
+  --prio-media: #edb84f;
+  --prio-baja: #d2b178;
+  --foco: #e0a458;
+  --kpi-total: #e0a458;
+  --kpi-pendiente: #ff8a75;
+  --kpi-progreso: #edb84f;
+  --kpi-completada: #72c98a;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 5%, #d9a05b26 0, transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, #d9a05b18 0, transparent 32rem),
+    linear-gradient(135deg, #1f130c, #3b2414);
+  color: #fff3e0;
+}
+.cabecera {
+  border-bottom-color: #6b4a30;
+  background: #3a2618d9;
+  color: #fff3e0;
+  box-shadow: 0 8px 32px #160d08a0;
+}
+.cabecera p, .sesion-identidad span { color: #e0c9a8; }
+.sesion-identidad strong { color: #fff3e0; }
+.marca-icono {
+  border-color: #6b4a30;
+  background: linear-gradient(145deg, #e0a45835, #c8702a2b);
+  box-shadow: 0 8px 22px #160d0880;
+}
+.pantalla-login {
+  background:
+    radial-gradient(ellipse at 18% 18%, #d9a05b30 0, transparent 34rem),
+    radial-gradient(ellipse at 84% 78%, #d9a05b1c 0, transparent 32rem),
+    linear-gradient(135deg, #1f130c, #3b2414);
+}
+.tarjeta-login {
+  border-color: #6b4a30;
+  background: #3a2618e8;
+  box-shadow: 0 28px 90px #160d08b0, inset 0 1px #fff3e012;
+}
+.tarjeta-login h1, .panel h2, .tarea-titulo { color: #fff3e0; }
+.resumen {
+  border-color: #6b4a30;
+  background: #3a2618c9;
+  box-shadow: 0 24px 70px #160d0870, inset 0 1px #fff3e010;
+}
+.grafica {
+  border-color: #6b4a30;
+  background: #3a2618d9;
+  box-shadow: 0 16px 40px #160d0870, inset 0 1px #fff3e010;
+}
+.grafica figcaption, .leyenda strong, .barra-categoria-texto strong { color: #fff3e0; }
+.leyenda, .barra-categoria-texto, .barra-categoria-texto .sin-tareas { color: #e0c9a8; }
+.anillo { border-color: #6b4a30; box-shadow: 0 0 40px #e0a45824; }
+.anillo::before { border-color: #6b4a30; background: #3a2618; }
+.anillo span, .metricas dd { color: #fff3e0; }
+.panel {
+  border-color: #6b4a30;
+  background: #3a2618e0;
+  box-shadow: 0 18px 48px #160d0870, inset 0 1px #fff3e010;
+}
+.grafica:hover, .panel:hover {
+  border-color: #a87849;
+  box-shadow: 0 20px 46px #160d08a0, inset 0 1px #fff3e014;
+}
+.metricas .kpi {
+  border-color: #6b4a30;
+  background: linear-gradient(145deg, #49301eeb, #352316eb);
+  box-shadow: 0 12px 30px #160d0860, inset 0 1px #fff3e010;
+}
+.metricas .kpi:hover {
+  border-color: #a87849;
+  box-shadow: 0 18px 34px #160d087a, inset 0 1px #fff3e014;
+}
+.sobretitulo { color: #e0a458; }
+.metricas dt, .tarea-desc, .tarea-meta { color: #e0c9a8; }
+.contador-tareas {
+  border-color: #6b4a30;
+  background: #49301e;
+  color: #e0c9a8;
+}
+label { color: #f0dfc7; }
+input, select, textarea {
+  border-color: #6b4a30;
+  background: #281a11;
+  color: #fff3e0;
+}
+input::placeholder, textarea::placeholder { color: #c5aa86; }
+:is(input, select, textarea, button):focus-visible {
+  border-color: #e0a458;
+  box-shadow: 0 0 0 3px #e0a45845;
+}
+.filtros label { color: #e0c9a8; }
+.meta-label { color: #fff3e0; }
+.tarea {
+  border-color: #6b4a30;
+  background: #3a2618e0;
+  box-shadow: 0 10px 28px #160d0855;
+}
+.tarea:hover {
+  border-color: #a87849;
+  box-shadow: 0 16px 32px #160d0880;
+}
+.categoria-tarea {
+  border-color: #e0a45866;
+  background: #e0a4581a;
+  color: #f2cb91;
+}
+.prio-etiqueta { background: #281a11; }
+.prio-etiqueta.prio-alta { background: #ff8a751c; color: #ffad9e; }
+.prio-etiqueta.prio-media { background: #edb84f1c; color: #f5ce7e; }
+.prio-etiqueta.prio-baja { background: #d2b1781c; color: #ead2a8; }
+.barra-fondo { border-color: #6b4a30; background: #281a11; }
+.categoria-color-1 span { background: #e0a458; box-shadow: 0 0 14px #e0a45880; }
+.categoria-color-2 span { background: #c8702a; box-shadow: 0 0 14px #c8702a80; }
+.categoria-color-3 span { background: #d9a05b; box-shadow: 0 0 14px #d9a05b80; }
+.categoria-color-4 span { background: #efbd78; box-shadow: 0 0 14px #efbd7880; }
+.categoria-color-5 span { background: #b98a5a; box-shadow: 0 0 14px #b98a5a80; }
+.barra-categoria:has(.sin-tareas) .barra-fondo { background: #49301e; }
+.barra-categoria:has(.sin-tareas) .barra-fondo span { background: #a98962; }
+.btn-primario {
+  background: linear-gradient(110deg, #e0a458, #c8702a);
+  color: #1f130c;
+  box-shadow: 0 10px 24px #a95f2c4a;
+}
+.btn-primario:hover:not(:disabled) {
+  background: linear-gradient(110deg, #efbd78, #d9853d);
+  box-shadow: 0 14px 28px #a95f2c70;
+}
+.btn-secundario { border-color: #6b4a30; background: #49301e; color: #fff3e0; }
+.btn-secundario:hover:not(:disabled) { border-color: #a87849; background: #553923; }
+.btn-peligro { border-color: #875344; background: #49291e; color: #ffad9e; }
+.btn-peligro:hover:not(:disabled) { border-color: #ff8a75; background: #5a3023; }
+.errores-formulario, .error-login {
+  border-color: #ff8a7566;
+  background: #ff8a751a;
+  color: #ffd1c7;
+}
+.banner-error {
+  border-color: #ff8a7566;
+  background: #49291e;
+  color: #ffd1c7;
+}
+.app-shell--empleado .tarea-acciones .selector-estado {
+  border-color: #e0a4588c;
+  background: linear-gradient(110deg, #49301e, #3b2414);
+  color: #f2cb91;
+  box-shadow: inset 0 1px #fff3e012, 0 0 0 1px #e0a45818;
+}
+.app-shell--empleado .tarea-acciones .selector-estado:focus-visible {
+  border-color: #e0a458;
+  box-shadow: 0 0 0 3px #e0a45845;
 }
