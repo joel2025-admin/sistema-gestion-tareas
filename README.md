@@ -1,3 +1,5 @@
+
+
 # Sistema de gestión de tareas
 
 **Puesto de Trabajo Digital** para un emprendimiento u organización local (una panadería-cafetería, una tienda, una asociación, un taller…). Permite registrar tareas, asignarlas a responsables, priorizarlas, seguir su avance y ver un resumen del estado del trabajo. Todo el sistema (interfaz, API, mensajes, logs y documentación) está en español.
@@ -31,12 +33,16 @@ Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: conteneri
 │   ├── index.html · styles.css · app.js
 │   ├── nginx.conf             # Plantilla: sirve la web y redirige /api al backend
 │   └── Dockerfile
-├── database/init.sql          # Tabla "tareas" + datos de ejemplo
+├── database/init.sql          # 5 tablas relacionadas + datos de ejemplo
 ├── docker-compose.yml         # db + backend + frontend
 ├── .env.example               # Variables de entorno documentadas
 ├── .gitignore
 └── README.md
 ```
+
+## Base de datos
+
+PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` y `prioridades`. Cada tarea conserva sus datos actuales y se relaciona mediante claves foráneas con el usuario responsable (si se asigna), su categoría, su estado y su prioridad. Al iniciar, la API también prepara estas tablas y relaciones si la base ya existía; no borra las tareas guardadas.
 
 ## Requisitos previos
 
@@ -51,9 +57,9 @@ Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: conteneri
    git clone <URL-de-tu-repositorio>
    cd sistema-gestion-tareas
    ```
-2. **Crear tu archivo de variables de entorno**
+2. **Crear tu archivo de variables de entorno** (en PowerShell de Windows)
    ```bash
-   cp .env.example .env
+   Copy-Item .env.example .env
    ```
    Abre `.env` y cambia `POSTGRES_PASSWORD` por una contraseña propia. El archivo `.env` no se sube al repositorio.
 3. **Construir y levantar todo con un solo comando**
@@ -66,7 +72,7 @@ Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: conteneri
    docker compose ps                         # los 3 servicios deben aparecer como "healthy"
    curl http://localhost:3000/api/health     # {"estado":"ok", ... ,"baseDeDatos":"conectada"}
    ```
-   Abre la interfaz en **http://localhost:8080** (los puertos se cambian en `.env`).
+   Abre la interfaz en **http://localhost:8080** (los puertos se cambian en `.env`). No abras `index.html` directamente como archivo: la página necesita que la sirva Nginx y que el backend esté conectado.
 5. **Ver los registros (logs)**
    ```bash
    docker compose logs -f              # todos los servicios
@@ -78,7 +84,7 @@ Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: conteneri
    docker compose down -v     # además borra el volumen de la base de datos (reinicia con los datos de ejemplo)
    ```
 
-> El script `database/init.sql` solo se ejecuta cuando el volumen de datos se crea por primera vez. Para volver a cargarlo, usa `docker compose down -v`.
+> `database/init.sql` se ejecuta al crear el volumen por primera vez. Al iniciar, la API también aplica la migración de categoría de forma segura a volúmenes existentes, sin borrar tareas ni reiniciar la base de datos.
 
 ## API
 
@@ -87,21 +93,21 @@ Prefijo `/api`. Los errores devuelven `{ "error": "mensaje", "detalles": ["..."]
 | Método | Ruta | Descripción |
 |--------|------|-------------|
 | GET | `/api/health` | Estado del servidor y de la conexión a la base de datos (200, o 503 si la base no responde) |
-| GET | `/api/tareas` | Lista tareas. Filtros opcionales: `estado`, `prioridad`, `q` (texto en título, descripción o responsable) |
+| GET | `/api/tareas` | Lista tareas. Filtros opcionales: `estado`, `prioridad`, `categoria`, `q` (texto en título, descripción, responsable o categoría) |
 | POST | `/api/tareas` | Crea una tarea (201) |
 | PUT | `/api/tareas/:id` | Reemplaza los datos de una tarea |
 | PATCH | `/api/tareas/:id/estado` | Cambia solo el estado. Cuerpo: `{ "estado": "Completada" }` |
 | DELETE | `/api/tareas/:id` | Elimina una tarea |
 
-**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `responsable`, `prioridad` (`Baja` · `Media` · `Alta`), `estado` (`Pendiente` · `En progreso` · `Completada`), `fecha_limite` (`AAAA-MM-DD`) y `creado_en`.
+**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `responsable`, `categoria` (`Operaciones` · `Compras y Proveedores` · `Ventas y Promoción` · `Mantenimiento` · `Administración`), `prioridad` (`Baja` · `Media` · `Alta`), `estado` (`Pendiente` · `En progreso` · `Completada`), `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Si no se indica categoría, se asigna `Operaciones`.
 
 Ejemplo:
 ```bash
 curl -X POST http://localhost:3000/api/tareas \
   -H "Content-Type: application/json" \
-  -d '{"titulo":"Pedir cajas para delivery","responsable":"Rosa","prioridad":"Alta","fecha_limite":"2030-03-01"}'
+  -d '{"titulo":"Pedir cajas para delivery","responsable":"Rosa","categoria":"Compras y Proveedores","prioridad":"Alta","fecha_limite":"2030-03-01"}'
 
-curl "http://localhost:3000/api/tareas?estado=Pendiente&q=cajas"
+curl "http://localhost:3000/api/tareas?estado=Pendiente&categoria=Compras%20y%20Proveedores&q=cajas"
 ```
 
 Códigos HTTP: `200` correcto · `201` creado · `400` datos o filtros inválidos · `404` tarea o ruta inexistente · `413` cuerpo demasiado grande · `500` error interno · `503` base de datos no disponible.

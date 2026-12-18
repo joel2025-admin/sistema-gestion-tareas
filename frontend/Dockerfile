@@ -6,4 +6,5 @@ ENV BACKEND_HOST=backend \
 # Nginx reemplaza las variables ${...} de las plantillas al iniciar el contenedor.
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY index.html styles.css app.js /usr/share/nginx/html/
+COPY assets/ /usr/share/nginx/html/assets/
 EXPOSE 80

@@ -1,5 +1,5 @@
 # Integración continua (CI) del Sistema de gestión de tareas.
-# Se ejecuta en cada push y pull request hacia las ramas main y develop.
+# Se ejecuta en cada push y en pull requests hacia main o develop.
 #
 # ¿Usas GitLab CI? Crea un archivo ".gitlab-ci.yml" con esta equivalencia:
 #   stages: [pruebas, construccion]
@@ -23,7 +23,6 @@ name: Integración continua
 
 on:
   push:
-    branches: [main, develop]
   pull_request:
     branches: [main, develop]
 

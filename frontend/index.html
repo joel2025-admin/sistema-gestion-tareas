@@ -3,30 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sistema de gestión de tareas</title>
+  <title>La Casita del Pan</title>
+  <link rel="icon" href="assets/logo.jpeg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <main id="pantalla-login" class="pantalla-login" hidden>
+    <div class="login-layout">
+      <div class="login-imagen" aria-hidden="true"><img src="assets/logo.avif" alt=""></div>
+      <section class="tarjeta-login" aria-labelledby="titulo-login">
+        <img class="marca-logo login-marca" src="assets/logo.jpeg" alt="">
+        <span class="sobretitulo">LA CASITA DEL PAN</span>
+        <h1 id="titulo-login">Bienvenido de nuevo</h1>
+        <p class="login-descripcion">Inicia sesión para continuar con tus tareas.</p>
+        <form id="form-login" novalidate>
+          <label for="login-correo">Correo electrónico</label>
+          <input id="login-correo" type="email" autocomplete="username" maxlength="254" required placeholder="nombre@negocio.com">
+          <label for="login-contrasena">Contraseña</label>
+          <input id="login-contrasena" type="password" autocomplete="current-password" required placeholder="Escribe tu contraseña">
+          <p id="error-login" class="error-login" role="alert" hidden></p>
+          <button id="btn-login" class="btn btn-primario" type="submit">Iniciar sesión</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-shell" hidden>
   <header class="cabecera">
     <div class="contenedor">
-      <h1>Sistema de gestión de tareas</h1>
-      <p>Puesto de trabajo digital de tu negocio: organiza qué hay que hacer, quién lo hace y para cuándo.</p>
+      <div class="marca"><img class="marca-logo" src="assets/logo.jpeg" alt=""><div>
+          <h1>La Casita del Pan</h1>
+          <p>Gestión de tareas de producción, ventas y atención</p>
+        </div></div>
+      <div class="sesion-usuario">
+        <div class="perfil-usuario">
+          <span id="avatar-usuario" class="avatar-perfil" aria-hidden="true"></span>
+          <strong id="nombre-usuario"></strong>
+          <span id="rol-usuario" class="badge-rol"></span>
+        </div>
+        <button id="btn-logout" class="btn btn-secundario" type="button">Cerrar sesión</button>
+      </div>
     </div>
   </header>
 
   <main class="contenedor">
     <section class="resumen" aria-label="Resumen de tareas">
-      <div class="barra-avance" id="barra-avance" role="img" aria-label="Distribución de tareas por estado">
-        <span class="seg seg-completada" id="seg-completada"></span>
-        <span class="seg seg-progreso" id="seg-progreso"></span>
-        <span class="seg seg-pendiente" id="seg-pendiente"></span>
+      <div class="resumen-principal">
+        <div class="resumen-titulo"><span class="sobretitulo">PANEL DE CONTROL</span><h2 id="titulo-rendimiento">Rendimiento</h2></div>
+        <dl class="metricas">
+          <div class="kpi kpi-total">
+            <dt><span class="kpi-icono" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span>Total</dt>
+            <dd id="m-total"><span class="kpi-valor">0</span><span class="kpi-comparativo">100% del flujo</span></dd>
+          </div>
+          <div class="kpi m-pendiente">
+            <dt><span class="kpi-icono" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg></span>Pendientes</dt>
+            <dd id="m-pendientes"><span class="kpi-valor">0</span><span class="kpi-comparativo">Requieren atención</span></dd>
+          </div>
+          <div class="kpi m-progreso">
+            <dt><span class="kpi-icono" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12a8 8 0 0 1 14-5l2 2"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5l-2-2"></path><path d="M4 20v-5h5"></path></svg></span>En progreso</dt>
+            <dd id="m-progreso"><span class="kpi-valor">0</span><span class="kpi-comparativo">Activas hoy</span></dd>
+          </div>
+          <div class="kpi m-completada">
+            <dt><span class="kpi-icono" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"></circle><path d="m8.5 12 2.3 2.3 4.8-5"></path></svg></span>Completadas</dt>
+            <dd id="m-completadas"><span class="kpi-valor">0</span><span class="kpi-comparativo">Finalizadas</span></dd>
+          </div>
+        </dl>
       </div>
-      <dl class="metricas">
-        <div><dt>Total de tareas</dt><dd id="m-total">0</dd></div>
-        <div class="m-pendiente"><dt>Pendientes</dt><dd id="m-pendientes">0</dd></div>
-        <div class="m-progreso"><dt>En progreso</dt><dd id="m-progreso">0</dd></div>
-        <div class="m-completada"><dt>Completadas</dt><dd id="m-completadas">0</dd></div>
-      </dl>
+      <figure class="grafica">
+        <figcaption>Estado de tareas</figcaption>
+        <div class="grafica-estado">
+          <div id="grafica-estados" class="anillo" role="img" aria-label="Distribución de tareas por estado">
+            <span id="total-anillo">0</span>
+          </div>
+          <ul id="leyenda-estados" class="leyenda"></ul>
+        </div>
+      </figure>
+      <figure class="grafica">
+        <figcaption>Tareas por categoría</figcaption>
+        <div id="grafica-categorias" class="barras-categoria"></div>
+      </figure>
     </section>
 
     <div id="banner-error" class="banner-error" role="alert" hidden>
@@ -35,35 +90,70 @@
     </div>
 
     <div class="disposicion">
-      <aside class="panel" aria-labelledby="titulo-formulario">
-        <h2 id="titulo-formulario">Nueva tarea</h2>
+      <aside id="panel-formulario" class="panel panel-formulario" aria-labelledby="titulo-formulario">
+        <div class="panel-formulario-cabecera">
+          <h2 id="titulo-formulario">+ Crear Nueva Tarea</h2>
+        </div>
         <form id="form-tarea" novalidate>
           <input type="hidden" id="tarea-id">
-          <label for="titulo">Título *</label>
+          <label for="titulo"><svg class="icono-campo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v6h6M10 14h6m-6 4h6"></path></svg>Título *</label>
           <input type="text" id="titulo" maxlength="150" required placeholder="Ej.: Pedir insumos a proveedores">
 
-          <label for="descripcion">Descripción</label>
+          <label for="descripcion"><svg class="icono-campo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9M5 20h7"></path></svg>Descripción</label>
           <textarea id="descripcion" rows="3" maxlength="1000" placeholder="Detalles que ayuden a completar la tarea"></textarea>
 
-          <label for="responsable">Responsable</label>
-          <input type="text" id="responsable" maxlength="100" placeholder="Nombre de la persona a cargo">
+          <label for="usuario_id"><svg class="icono-campo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Responsable</label>
+          <select id="usuario_id">
+            <option value="">Sin asignar</option>
+          </select>
+
+          <label for="categoria"><svg class="icono-campo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"></path></svg>Categoría</label>
+          <select id="categoria">
+            <option>Producción</option>
+            <option>Compras y Proveedores</option>
+            <option>Ventas y Atención</option>
+            <option>Marketing y Promoción</option>
+            <option>Mantenimiento y Limpieza</option>
+          </select>
 
           <div class="fila">
             <div>
-              <label for="prioridad">Prioridad</label>
-              <select id="prioridad">
+              <span class="etiqueta-pills" id="etiqueta-prioridad">Prioridad</span>
+              <div class="grupo-pills" role="group" aria-labelledby="etiqueta-prioridad">
+                <button type="button" class="pill-opcion" data-pill-field="prioridad" data-pill-value="Baja" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"></path></svg>Baja
+                </button>
+                <button type="button" class="pill-opcion" data-pill-field="prioridad" data-pill-value="Media" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"></path><circle cx="12" cy="12" r="9"></circle></svg>Media
+                </button>
+                <button type="button" class="pill-opcion" data-pill-field="prioridad" data-pill-value="Alta" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 16H3L12 4Z"></path><path d="M12 9v5m0 3h.01"></path></svg>Alta
+                </button>
+              </div>
+              <select id="prioridad" class="select-sincronizado" aria-hidden="true" tabindex="-1">
                 <option>Baja</option><option selected>Media</option><option>Alta</option>
               </select>
             </div>
             <div>
-              <label for="estado">Estado</label>
-              <select id="estado">
+              <span class="etiqueta-pills" id="etiqueta-estado">Estado</span>
+              <div class="grupo-pills" role="group" aria-labelledby="etiqueta-estado">
+                <button type="button" class="pill-opcion" data-pill-field="estado" data-pill-value="Pendiente" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Pendiente
+                </button>
+                <button type="button" class="pill-opcion" data-pill-field="estado" data-pill-value="En progreso" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2"></path><path d="M20 4v5h-5"></path><path d="M20 12a8 8 0 0 1-14 5l-2-2"></path><path d="M4 20v-5h5"></path></svg>En progreso
+                </button>
+                <button type="button" class="pill-opcion" data-pill-field="estado" data-pill-value="Completada" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>Completada
+                </button>
+              </div>
+              <select id="estado" class="select-sincronizado" aria-hidden="true" tabindex="-1">
                 <option>Pendiente</option><option>En progreso</option><option>Completada</option>
               </select>
             </div>
           </div>
 
-          <label for="fecha_limite">Fecha límite</label>
+          <label for="fecha_limite"><svg class="icono-campo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>Fecha límite</label>
           <input type="date" id="fecha_limite">
 
           <ul id="errores-formulario" class="errores-formulario" role="alert" hidden></ul>
@@ -76,11 +166,16 @@
       </aside>
 
       <section class="panel" aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista">Tareas</h2>
+        <div class="titulo-lista"><div><span class="sobretitulo">ORGANIZACIÓN</span><h2 id="titulo-lista">Tareas</h2></div>
+          <span id="contador-tareas" class="contador-tareas">0 tareas</span>
+        </div>
         <div class="filtros">
           <div class="campo-buscar">
             <label for="buscar">Buscar</label>
-            <input type="search" id="buscar" placeholder="Título, descripción o responsable">
+            <div class="busqueda-campo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+              <input type="search" id="buscar" placeholder="Título, descripción o responsable">
+            </div>
           </div>
           <div>
             <label for="filtro-estado">Estado</label>
@@ -94,6 +189,14 @@
               <option value="">Todas</option><option>Alta</option><option>Media</option><option>Baja</option>
             </select>
           </div>
+          <div>
+            <label for="filtro-categoria">Categoría</label>
+            <select id="filtro-categoria">
+              <option value="">Todas</option>
+              <option>Producción</option><option>Compras y Proveedores</option><option>Ventas y Atención</option>
+              <option>Marketing y Promoción</option><option>Mantenimiento y Limpieza</option>
+            </select>
+          </div>
         </div>
 
         <p id="cargando" class="estado-lista" role="status" hidden>Cargando tareas…</p>
@@ -104,6 +207,7 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
