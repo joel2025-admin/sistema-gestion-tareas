@@ -104,12 +104,19 @@ function actualizarMetricas(todas) {
       <span>${esc(item.estado)}</span><strong>${item.cantidad}</strong></li>
   `).join('');
 
-  el.graficaCategorias.innerHTML = CATEGORIAS.map((categoria) => {
+  el.graficaCategorias.innerHTML = CATEGORIAS.map((categoria, indice) => {
     const cantidad = todas.filter((t) => t.categoria === categoria).length;
     const porcentaje = total ? (cantidad / total) * 100 : 0;
+    const textoCantidad = cantidad === 0
+      ? '0 · Sin tareas'
+      : `${cantidad} ${cantidad === 1 ? 'tarea' : 'tareas'}`;
     return `<div class="barra-categoria">
-      <div class="barra-categoria-texto"><span>${esc(categoria)}</span><strong>${cantidad}</strong></div>
-      <div class="barra-fondo"><span style="width:${porcentaje}%"></span></div>
+      <div class="barra-categoria-texto"><span>${esc(categoria)}</span>
+        <strong class="${cantidad === 0 ? 'sin-tareas' : ''}">${textoCantidad}</strong></div>
+      <div class="barra-fondo categoria-color-${indice + 1}" role="img"
+        aria-label="${esc(categoria)}: ${textoCantidad}">
+        <span style="width:${porcentaje}%"></span>
+      </div>
     </div>`;
   }).join('');
 }
