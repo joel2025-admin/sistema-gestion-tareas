@@ -3,13 +3,20 @@ import { crearApp } from './app.js';
 import { crearPool } from './db.js';
 import { logger } from './logger.js';
 import { crearRepositorioPostgres } from './repositorio.js';
+import { crearRepositorioUsuariosPostgres } from './usuarios.js';
 
 const puerto = Number(process.env.PORT || 3000);
 const pool = crearPool();
 pool.on('error', (error) => logger.error('Error en una conexión inactiva de la base de datos', { causa: error.message }));
 
 const repositorio = crearRepositorioPostgres(pool);
-const app = crearApp({ repositorio });
+const repositorioUsuarios = crearRepositorioUsuariosPostgres(pool);
+const app = crearApp({
+  repositorio,
+  repositorioUsuarios,
+  jwtSecret: process.env.JWT_SECRET,
+  cookieSecure: process.env.COOKIE_SECURE === 'true',
+});
 let servidor;
 
 try {

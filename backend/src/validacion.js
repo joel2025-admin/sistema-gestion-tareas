@@ -13,6 +13,19 @@ export const CATEGORIAS = [
 
 const esTexto = (v) => typeof v === 'string';
 
+export function validarCredenciales(cuerpo) {
+  if (cuerpo === null || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) {
+    throw new ErrorHttp(400, 'Indica un correo y una contraseña válidos');
+  }
+  const correo = typeof cuerpo.correo === 'string' ? cuerpo.correo.trim().toLowerCase() : '';
+  const contrasena = cuerpo.contrasena;
+  if (correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
+      || typeof contrasena !== 'string' || Buffer.byteLength(contrasena, 'utf8') > 72) {
+    throw new ErrorHttp(400, 'Indica un correo y una contraseña válidos');
+  }
+  return { correo, contrasena };
+}
+
 function esFechaValida(valor) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
   const fecha = new Date(`${valor}T00:00:00Z`);
@@ -35,9 +48,14 @@ export function validarTarea(cuerpo) {
   if (!esTexto(descripcion)) errores.push('La descripción debe ser texto');
   else if (descripcion.length > 1000) errores.push('La descripción no puede superar los 1000 caracteres');
 
-  const responsable = cuerpo.responsable == null ? '' : limpiar(cuerpo.responsable);
-  if (!esTexto(responsable)) errores.push('El responsable debe ser texto');
-  else if (responsable.length > 100) errores.push('El responsable no puede superar los 100 caracteres');
+  let usuarioId = cuerpo.usuario_id ?? null;
+  if (usuarioId === '') usuarioId = null;
+  if (usuarioId !== null) {
+    usuarioId = Number(usuarioId);
+    if (!Number.isSafeInteger(usuarioId) || usuarioId < 1 || usuarioId > 2147483647) {
+      errores.push('El responsable seleccionado no es válido');
+    }
+  }
 
   const categoria = cuerpo.categoria ?? 'Operaciones';
   if (!CATEGORIAS.includes(categoria)) {
@@ -59,7 +77,7 @@ export function validarTarea(cuerpo) {
   }
 
   if (errores.length > 0) throw new ErrorHttp(400, 'Los datos enviados no son válidos', errores);
-  return { titulo, descripcion, responsable, categoria, prioridad, estado, fecha_limite: fechaLimite };
+  return { titulo, descripcion, usuario_id: usuarioId, categoria, prioridad, estado, fecha_limite: fechaLimite };
 }
 
 export function validarEstado(cuerpo) {

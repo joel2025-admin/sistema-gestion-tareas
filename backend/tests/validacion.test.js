@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { validarEstado, validarFiltros, validarId, validarTarea } from '../src/validacion.js';
+import {
+  validarCredenciales, validarEstado, validarFiltros, validarId, validarTarea,
+} from '../src/validacion.js';
+
+describe('validarCredenciales', () => {
+  it('normaliza el correo y valida los campos de acceso', () => {
+    expect(validarCredenciales({ correo: ' Admin@Negocio.com ', contrasena: 'secreto' }))
+      .toEqual({ correo: 'admin@negocio.com', contrasena: 'secreto' });
+    expect(() => validarCredenciales({ correo: 'no-es-correo', contrasena: 'x' })).toThrow();
+    expect(() => validarCredenciales({ correo: 'a@b.com', contrasena: 'x'.repeat(73) })).toThrow();
+  });
+});
 
 describe('validarTarea', () => {
   it('aplica valores por defecto y recorta espacios', () => {
     expect(validarTarea({ titulo: '  Hola  ' })).toEqual({
-      titulo: 'Hola', descripcion: '', responsable: '', categoria: 'Operaciones',
+      titulo: 'Hola', descripcion: '', usuario_id: null, categoria: 'Operaciones',
       prioridad: 'Media', estado: 'Pendiente', fecha_limite: null,
     });
   });
@@ -13,6 +24,8 @@ describe('validarTarea', () => {
     expect(() => validarTarea({ titulo: 'a', fecha_limite: '2025-02-30' })).toThrow();
     expect(() => validarTarea({ titulo: 'a', prioridad: 'Urgente' })).toThrow();
     expect(() => validarTarea({ titulo: 'a', categoria: 'Sin categoría' })).toThrow();
+    expect(() => validarTarea({ titulo: 'a', usuario_id: -1 })).toThrow();
+    expect(validarTarea({ titulo: 'a', usuario_id: '2' }).usuario_id).toBe(2);
     expect(() => validarTarea([])).toThrow();
   });
 });

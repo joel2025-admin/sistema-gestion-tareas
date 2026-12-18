@@ -21,7 +21,7 @@ Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: conteneri
 .
 ├── .github/workflows/ci.yml   # Pipeline de integración continua
 ├── backend/
-│   ├── src/                   # app.js, servidor.js, repositorio.js, validacion.js, errores.js, logger.js, db.js
+│   ├── src/                   # app.js, servidor.js, repositorios, validacion.js, errores.js, logger.js, db.js
 │   ├── tests/                 # Pruebas automatizadas (usan un repositorio en memoria)
 │   ├── scripts/               # Validación de sintaxis (lint)
 │   ├── package.json
@@ -59,7 +59,7 @@ PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` 
    ```powershell
    Copy-Item .env.example .env
    ```
-   Abre `.env` y cambia `POSTGRES_PASSWORD` por una contraseña propia. El archivo `.env` no se sube al repositorio.
+   En `.env`, cambia `POSTGRES_PASSWORD` por una contraseña propia y `JWT_SECRET` por una cadena aleatoria de al menos 32 caracteres. Para desarrollo local, deja `COOKIE_SECURE=false`. El archivo `.env` no se sube al repositorio.
 3. **Construir y levantar todo con un solo comando**
    ```bash
    docker compose up -d --build
@@ -84,31 +84,44 @@ PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` 
 
 > `database/init.sql` se ejecuta al crear el volumen por primera vez. Al iniciar, la API también crea las tablas de referencia y sus relaciones de forma segura en una base existente, sin borrar tareas ni reiniciar la base de datos.
 
+### Cuentas de ejemplo
+
+| Rol | Correo | Contraseña |
+|-----|--------|------------|
+| Administrador | `admin@negocio.com` | `Admin123!` |
+| Empleado | `rosa@negocio.com` | `Rosa123!` |
+| Empleado | `mario@negocio.com` | `Mario123!` |
+
+Son cuentas de demostración; no uses estas credenciales en un entorno real.
+
 ## API
 
-Prefijo `/api`. Los errores devuelven `{ "error": "mensaje", "detalles": ["..."] }`.
+Prefijo `/api`. Salvo `GET /api/health`, las rutas requieren iniciar sesión y usan una cookie HttpOnly. Los errores devuelven `{ "error": "mensaje", "detalles": ["..."] }`.
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
 | GET | `/api/health` | Estado del servidor y de la conexión a la base de datos (200, o 503 si la base no responde) |
-| GET | `/api/tareas` | Lista tareas. Filtros opcionales: `estado`, `prioridad`, `categoria`, `q` (texto en título, descripción, responsable o categoría) |
-| POST | `/api/tareas` | Crea una tarea (201) |
-| PUT | `/api/tareas/:id` | Reemplaza los datos de una tarea |
-| PATCH | `/api/tareas/:id/estado` | Cambia solo el estado. Cuerpo: `{ "estado": "Completada" }` |
-| DELETE | `/api/tareas/:id` | Elimina una tarea |
+| POST | `/api/login` | Inicia sesión con `correo` y `contrasena` |
+| POST | `/api/logout` | Cierra la sesión |
+| GET | `/api/sesion` | Devuelve los datos públicos del usuario activo |
+| GET | `/api/usuarios` | Lista empleados asignables (solo administrador) |
+| GET | `/api/tareas` | Lista tareas; los empleados solo ven las suyas. Filtros opcionales: `estado`, `prioridad`, `categoria`, `q` |
+| POST | `/api/tareas` | Crea una tarea y asigna responsable (solo administrador) |
+| PUT | `/api/tareas/:id` | Reemplaza los datos de una tarea (solo administrador) |
+| PATCH | `/api/tareas/:id/estado` | Cambia solo el estado; empleado únicamente de sus tareas |
+| DELETE | `/api/tareas/:id` | Elimina una tarea (solo administrador) |
 
-**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `responsable`, `categoria` (`Operaciones` · `Compras y Proveedores` · `Ventas y Promoción` · `Mantenimiento` · `Administración`), `prioridad` (`Baja` · `Media` · `Alta`), `estado` (`Pendiente` · `En progreso` · `Completada`), `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Si no se indica categoría, se asigna `Operaciones`.
+**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `usuario_id` (responsable), `categoria`, `prioridad`, `estado`, `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Si no se indica categoría, se asigna `Operaciones`.
 
 Ejemplo:
 ```bash
-curl -X POST http://localhost:3000/api/tareas \
+curl -c cookies.txt -X POST http://localhost:3000/api/login \
   -H "Content-Type: application/json" \
-  -d '{"titulo":"Pedir cajas para delivery","responsable":"Rosa","categoria":"Compras y Proveedores","prioridad":"Alta","fecha_limite":"2030-03-01"}'
-
-curl "http://localhost:3000/api/tareas?estado=Pendiente&categoria=Compras%20y%20Proveedores&q=cajas"
+  -d '{"correo":"admin@negocio.com","contrasena":"Admin123!"}'
+curl -b cookies.txt "http://localhost:3000/api/tareas?estado=Pendiente"
 ```
 
-Códigos HTTP: `200` correcto · `201` creado · `400` datos o filtros inválidos · `404` tarea o ruta inexistente · `413` cuerpo demasiado grande · `500` error interno · `503` base de datos no disponible.
+Códigos HTTP: `200` correcto · `201` creado · `400` datos o filtros inválidos · `401` sesión no iniciada · `403` permiso insuficiente · `404` tarea o ruta inexistente · `413` cuerpo demasiado grande · `500` error interno · `503` base de datos no disponible.
 
 ## Pruebas y validaciones en local
 
@@ -116,7 +129,7 @@ Códigos HTTP: `200` correcto · `201` creado · `400` datos o filtros inválido
 cd backend
 npm ci
 npm run lint    # valida la sintaxis de todos los .js
-npm test        # 20 pruebas unitarias y de integración, sin base de datos
+npm test        # 27 pruebas unitarias y de integración, sin base de datos
 ```
 
 ## Flujo de ramas y commits sugerido
@@ -156,7 +169,7 @@ Si usas GitLab, el propio `ci.yml` incluye comentado el `.gitlab-ci.yml` equival
 
 ## Seguridad
 
-- No hay credenciales ni secretos en el repositorio: todo se define mediante variables de entorno (`.env.example` documenta cada una).
+- Los hashes de las contraseñas se guardan con bcrypt; los secretos de sesión se configuran mediante variables de entorno (`.env.example` documenta cada una).
 - El backend corre con un usuario sin privilegios (`node`) y las consultas SQL están parametrizadas.
 - La base de datos no se publica fuera de la red interna de Docker.
 - Antes de un despliegue real, usa contraseñas robustas y publica la web detrás de HTTPS.

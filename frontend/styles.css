@@ -510,6 +510,58 @@ input::placeholder, textarea::placeholder { color: #91a4af; opacity: 1; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
 
+[hidden] { display: none !important; }
+.cabecera .contenedor { min-height: 48px; }
+.sesion-usuario { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.sesion-identidad { display: grid; gap: 2px; text-align: right; }
+.sesion-identidad strong { color: #f3f5ff; font-size: 0.92rem; }
+.sesion-identidad span { color: var(--tinta-suave); font-size: 0.82rem; }
+.sesion-usuario .btn { min-height: 40px; }
+
+.pantalla-login {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse at 18% 18%, #8b5cf62b 0, transparent 34rem),
+    radial-gradient(ellipse at 84% 78%, #22d3ee22 0, transparent 32rem),
+    linear-gradient(135deg, #0b1020, #111a33);
+}
+.tarjeta-login {
+  width: min(100%, 460px);
+  padding: 40px;
+  border: 1px solid #ffffff24;
+  border-radius: 24px;
+  background: #151e34d9;
+  box-shadow: 0 28px 90px #03071399, inset 0 1px #ffffff12;
+  backdrop-filter: blur(20px);
+  animation: entrar-login 0.3s ease both;
+}
+.login-marca { margin-bottom: 24px; }
+.tarjeta-login .sobretitulo { display: block; margin-bottom: 8px; }
+.tarjeta-login h1 { margin: 0; color: #f4f5ff; font-size: 1.8rem; letter-spacing: -0.04em; }
+.login-descripcion { margin: 8px 0 24px; color: var(--tinta-suave); font-size: 0.95rem; }
+#form-login { display: grid; gap: 4px; }
+#form-login label { margin-top: 12px; }
+#form-login .btn-primario { min-height: 48px; margin-top: 20px; font-size: 0.98rem; }
+.error-login { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #ff819558; border-radius: 12px; background: #ff81951a; color: #ffc0cb; font-size: 0.9rem; }
+@keyframes entrar-login {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 560px) {
+  .cabecera .contenedor { flex-wrap: wrap; }
+  .sesion-usuario { gap: 8px; }
+  .sesion-usuario { width: 100%; }
+  .sesion-identidad { display: grid; max-width: 150px; }
+  .sesion-identidad strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tarjeta-login { padding: 28px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-login { animation: none; }
+}
+
 :root {
   color-scheme: dark;
   --fondo: #0b1020;

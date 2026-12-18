@@ -12,6 +12,11 @@ const CATEGORIAS = [
 ];
 
 const el = {
+  pantallaLogin: $('pantalla-login'), formLogin: $('form-login'),
+  correoLogin: $('login-correo'), contrasenaLogin: $('login-contrasena'),
+  errorLogin: $('error-login'), botonLogin: $('btn-login'), appShell: $('app-shell'),
+  nombreUsuario: $('nombre-usuario'), rolUsuario: $('rol-usuario'), botonLogout: $('btn-logout'),
+  panelFormulario: $('panel-formulario'),
   lista: $('lista-tareas'), cargando: $('cargando'), vacio: $('vacio'),
   banner: $('banner-error'), textoError: $('texto-error'), reintentar: $('btn-reintentar'),
   form: $('form-tarea'), tituloForm: $('titulo-formulario'), errores: $('errores-formulario'),
@@ -20,11 +25,13 @@ const el = {
   fCategoria: $('filtro-categoria'), graficaEstados: $('grafica-estados'),
   leyendaEstados: $('leyenda-estados'), graficaCategorias: $('grafica-categorias'),
   totalAnillo: $('total-anillo'), contador: $('contador-tareas'), toast: $('toast'),
+  usuarioId: $('usuario_id'),
 };
-const campos = ['titulo', 'descripcion', 'responsable', 'categoria', 'prioridad', 'estado', 'fecha_limite'];
+const campos = ['titulo', 'descripcion', 'usuario_id', 'categoria', 'prioridad', 'estado', 'fecha_limite'];
 
 let tareasVisibles = [];
 let tareasTodas = [];
+let sesion;
 let temporizadorToast;
 
 const esc = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => (
@@ -59,10 +66,68 @@ async function solicitar(url, opciones = {}) {
   if (!respuesta.ok) {
     const error = new Error(datos.error || `El servidor respondió con un error (código ${respuesta.status}).`);
     error.detalles = datos.detalles || [];
+    error.status = respuesta.status;
     throw error;
   }
   return datos;
 }
+
+function mostrarLogin(mensaje) {
+  el.appShell.hidden = true;
+  el.pantallaLogin.hidden = false;
+  if (window.location.pathname !== '/login') window.history.replaceState(null, '', '/login');
+  if (mensaje) {
+    el.errorLogin.textContent = mensaje;
+    el.errorLogin.hidden = false;
+  }
+}
+
+async function mostrarAplicacion(usuario) {
+  sesion = usuario;
+  el.nombreUsuario.textContent = usuario.nombre;
+  el.rolUsuario.textContent = usuario.rol === 'administrador' ? 'Administrador' : 'Empleado';
+  el.panelFormulario.hidden = usuario.rol !== 'administrador';
+  if (usuario.rol === 'administrador') await cargarUsuarios();
+  el.pantallaLogin.hidden = true;
+  el.appShell.hidden = false;
+}
+
+async function cargarUsuarios() {
+  const { usuarios } = await solicitar('/api/usuarios');
+  el.usuarioId.innerHTML = '<option value="">Sin asignar</option>'
+    + usuarios.map((usuario) => `<option value="${usuario.id}">${esc(usuario.nombre)}</option>`).join('');
+}
+
+el.formLogin.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  el.botonLogin.disabled = true;
+  el.errorLogin.hidden = true;
+  try {
+    const respuesta = await solicitar('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ correo: el.correoLogin.value, contrasena: el.contrasenaLogin.value }),
+    });
+    await mostrarAplicacion(respuesta.usuario);
+    window.history.replaceState(null, '', '/');
+    await cargar();
+    el.contrasenaLogin.value = '';
+  } catch (error) {
+    mostrarLogin(error.message);
+  } finally {
+    el.botonLogin.disabled = false;
+  }
+});
+
+el.botonLogout.addEventListener('click', async () => {
+  try {
+    await solicitar('/api/logout', { method: 'POST' });
+    sesion = null;
+    el.formLogin.reset();
+    mostrarLogin();
+  } catch (error) {
+    mostrarToast(error.message, 'error');
+  }
+});
 
 function mostrarToast(mensaje, tipo = 'ok') {
   el.toast.textContent = mensaje;
@@ -126,6 +191,10 @@ function dibujarLista() {
   el.lista.innerHTML = tareasVisibles.map((t) => {
     const vencida = t.fecha_limite && t.estado !== 'Completada' && t.fecha_limite < hoyLocal();
     const opciones = ESTADOS.map((e) => `<option${e === t.estado ? ' selected' : ''}>${e}</option>`).join('');
+    const accionesAdministrador = sesion.rol === 'administrador'
+      ? `<button type="button" class="btn btn-secundario btn-chico" data-accion="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="m14 5 5 5"></path><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"></path></svg>Editar</button>
+         <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="m10 11 0 6"></path><path d="m14 11 0 6"></path><path d="m5 7 1 13h12l1-13"></path><path d="M9 7V4h6v3"></path></svg>Eliminar</button>`
+      : '';
     return `
       <li class="tarea prio-${t.prioridad.toLowerCase()}${t.estado === 'Completada' ? ' completada' : ''}" data-id="${t.id}">
         <div class="tarea-cabecera">
@@ -141,8 +210,7 @@ function dibujarLista() {
         </p>
         <div class="tarea-acciones">
           <select class="selector-estado" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
-          <button type="button" class="btn btn-secundario btn-chico" data-accion="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="m14 5 5 5"></path><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"></path></svg>Editar</button>
-          <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="m10 11 0 6"></path><path d="m14 11 0 6"></path><path d="m5 7 1 13h12l1-13"></path><path d="M9 7V4h6v3"></path></svg>Eliminar</button>
+          ${accionesAdministrador}
         </div>
       </li>`;
   }).join('');
@@ -173,6 +241,10 @@ async function cargar() {
     aplicarFiltros();
     el.banner.hidden = true;
   } catch (error) {
+    if (error.status === 401) {
+      mostrarLogin();
+      return;
+    }
     el.textoError.textContent = error.message;
     el.banner.hidden = false;
     el.lista.innerHTML = '';
@@ -272,4 +344,19 @@ el.fEstado.addEventListener('change', aplicarFiltros);
 el.fPrioridad.addEventListener('change', aplicarFiltros);
 el.fCategoria.addEventListener('change', aplicarFiltros);
 
-cargar();
+async function inicializar() {
+  try {
+    const respuesta = await solicitar('/api/sesion');
+    await mostrarAplicacion(respuesta.usuario);
+    if (window.location.pathname === '/login') window.history.replaceState(null, '', '/');
+    await cargar();
+  } catch (error) {
+    if (error.status === 401) {
+      mostrarLogin();
+      return;
+    }
+    mostrarLogin('No se pudo verificar la sesión. Inténtalo de nuevo.');
+  }
+}
+
+inicializar();
