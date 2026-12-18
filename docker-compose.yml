@@ -4,6 +4,8 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en el archivo .env}
       POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en el archivo .env}
