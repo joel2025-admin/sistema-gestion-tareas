@@ -281,6 +281,7 @@ main { padding-block: 2rem 3.5rem; }
 .resumen {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 1.35rem;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
@@ -296,6 +297,7 @@ main { padding-block: 2rem 3.5rem; }
   align-items: center;
   gap: 1.5rem;
   min-width: 0;
+  width: 100%;
 }
 .sobretitulo { color: #78ccdc; font-size: 0.78rem; }
 .resumen-titulo h2 { margin-top: 0.35rem; font-size: 1.8rem; letter-spacing: -0.03em; }
@@ -306,8 +308,9 @@ main { padding-block: 2rem 3.5rem; }
 }
 .metricas .kpi {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
   min-width: 0;
   min-height: 112px;
   padding: 1.1rem;
@@ -319,34 +322,43 @@ main { padding-block: 2rem 3.5rem; }
 }
 .kpi-icono {
   display: grid;
-  flex: 0 0 52px;
+  flex: 0 0 38px;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
   border: 1px solid currentColor;
-  border-radius: 15px;
+  border-radius: 12px;
   background: color-mix(in srgb, currentColor 12%, transparent);
-  color: var(--primario);
+  color: #58cbe0;
+}
+.metricas dt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 .kpi-icono svg {
-  width: 25px;
-  height: 25px;
+  display: block;
+  width: 22px;
+  height: 22px;
+  max-width: 22px;
+  max-height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
 }
-.m-pendiente .kpi-icono { color: var(--pendiente); }
-.m-progreso .kpi-icono { color: var(--progreso); }
-.m-completada .kpi-icono { color: var(--completada); }
-.kpi-dato { min-width: 0; }
+.m-pendiente .kpi-icono { color: #f2bd58; }
+.m-progreso .kpi-icono { color: #72a8ff; }
+.m-completada .kpi-icono { color: #68d0a0; }
 .metricas dt { color: var(--tinta-suave); font-size: 0.95rem; font-weight: 650; }
-.metricas dd { margin-top: 0.25rem; font-size: 2.25rem; letter-spacing: -0.04em; }
+.metricas dd { margin: 0.1rem 0 0 3.1rem; font-size: 2.25rem; letter-spacing: -0.04em; }
 
 .grafica {
   min-width: 0;
-  min-height: 316px;
+  min-height: 0;
+  align-self: start;
+  width: 100%;
   margin: 0;
   padding: 1.35rem;
   border: 1px solid var(--borde);
@@ -360,7 +372,7 @@ main { padding-block: 2rem 3.5rem; }
   font-size: 1.1rem;
   font-weight: 750;
 }
-.grafica-estado { justify-content: center; gap: 2rem; min-height: 220px; }
+.grafica-estado { justify-content: center; gap: 2rem; min-height: 0; }
 .anillo { width: 184px; box-shadow: 0 0 36px #56c1d51a; }
 .anillo::before { inset: 18px; background: #142530; }
 .anillo span { font-size: 2rem; }
@@ -455,7 +467,7 @@ input::placeholder, textarea::placeholder { color: #91a4af; opacity: 1; }
   .resumen-principal { grid-template-columns: 1fr; gap: 1.1rem; }
   .metricas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .metricas .kpi { gap: 0.7rem; padding: 0.9rem; }
-  .kpi-icono { flex-basis: 44px; width: 44px; height: 44px; }
+  .kpi-icono { flex-basis: 38px; width: 38px; height: 38px; }
   .metricas dd { font-size: 1.9rem; }
 }
 @media (max-width: 900px) {
@@ -477,7 +489,7 @@ input::placeholder, textarea::placeholder { color: #91a4af; opacity: 1; }
   .metricas .kpi { min-height: 96px; padding: 0.8rem; }
   .metricas dd { font-size: 1.8rem; }
   .grafica { min-height: 0; padding: 1rem; }
-  .grafica-estado { justify-content: flex-start; gap: 1rem; min-height: 190px; }
+  .grafica-estado { justify-content: flex-start; gap: 1rem; min-height: 0; }
   .anillo { width: 170px; }
   .leyenda { gap: 0.55rem; font-size: 0.9rem; }
   .leyenda li { grid-template-columns: 10px minmax(80px, auto) auto; gap: 0.4rem; }
