@@ -1005,24 +1005,24 @@ input::placeholder, textarea::placeholder { color: #8e9bb8; opacity: 1; }
 }
 :root {
   color-scheme: dark;
-  --fondo: #1f130c;
-  --superficie: #3a2618;
-  --tinta: #fff3e0;
-  --tinta-suave: #e0c9a8;
-  --borde: #6b4a30;
+  --fondo: #2a1a10;
+  --superficie: #4a3020;
+  --tinta: #fff6e5;
+  --tinta-suave: #ecd9bd;
+  --borde: #7a5636;
   --primario: #e0a458;
   --primario-hover: #efbd78;
-  --pendiente: #ff8a75;
-  --progreso: #edb84f;
-  --completada: #72c98a;
-  --prio-alta: #ff8a75;
-  --prio-media: #edb84f;
-  --prio-baja: #d2b178;
+  --pendiente: #ff7a6b;
+  --progreso: #ffc247;
+  --completada: #4fd18b;
+  --prio-alta: #f0a36c;
+  --prio-media: #e0bd78;
+  --prio-baja: #c9b394;
   --foco: #e0a458;
   --kpi-total: #e0a458;
-  --kpi-pendiente: #ff8a75;
-  --kpi-progreso: #edb84f;
-  --kpi-completada: #72c98a;
+  --kpi-pendiente: #ff7a6b;
+  --kpi-progreso: #ffc247;
+  --kpi-completada: #4fd18b;
 }
 
 body {
@@ -1090,7 +1090,7 @@ body {
   border-color: #a87849;
   box-shadow: 0 18px 34px #160d087a, inset 0 1px #fff3e014;
 }
-.sobretitulo { color: #e0a458; }
+.sobretitulo { color: #e0a458; font-size: 15px; }
 .metricas dt, .tarea-desc, .tarea-meta { color: #e0c9a8; }
 .contador-tareas {
   border-color: #6b4a30;
@@ -1168,4 +1168,208 @@ input::placeholder, textarea::placeholder { color: #c5aa86; }
 .app-shell--empleado .tarea-acciones .selector-estado:focus-visible {
   border-color: #e0a458;
   box-shadow: 0 0 0 3px #e0a45845;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 10% 5%, #e0a4582b 0, transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, #fff6e51c 0, transparent 32rem),
+    linear-gradient(135deg, #2a1a10, #4a2e1b);
+  color: #fff6e5;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 16px;
+}
+
+.cabecera {
+  border-bottom-color: #7a5636;
+  background: #4a3020dc;
+  color: #fff6e5;
+  backdrop-filter: blur(18px);
+}
+.cabecera p, .sesion-identidad span { color: #ecd9bd; font-size: 15px; }
+.sesion-identidad strong { color: #fff6e5; font-size: 15px; }
+.marca-logo {
+  display: block;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #7a5636;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 8px 22px #160d0880;
+}
+
+.pantalla-login {
+  padding: clamp(16px, 3vw, 40px);
+  background:
+    radial-gradient(ellipse at 18% 18%, #e0a45830 0, transparent 34rem),
+    radial-gradient(ellipse at 84% 78%, #fff6e51c 0, transparent 32rem),
+    linear-gradient(135deg, #2a1a10, #4a2e1b);
+}
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 480px);
+  width: min(100%, 1180px);
+  min-height: min(680px, calc(100vh - 80px));
+  overflow: hidden;
+  border: 1px solid #7a5636;
+  border-radius: 24px;
+  background: #4a3020e8;
+  box-shadow: 0 28px 90px #160d08b0, inset 0 1px #fff3e012;
+}
+.login-imagen { min-width: 0; min-height: 100%; }
+.login-imagen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-login {
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  padding: clamp(30px, 4vw, 52px);
+  border: 0;
+  border-left: 1px solid #7a5636;
+  border-radius: 0;
+  background: #4a3020e8;
+  box-shadow: none;
+  animation: entrar-login 0.3s ease both;
+}
+.login-marca { margin: 0 0 20px; }
+.tarjeta-login h1 { color: #fff6e5; }
+.login-descripcion { color: #ecd9bd; }
+.error-login { border-color: #ff7a6b66; background: #ff7a6b1a; color: #ffd1c9; }
+
+.resumen, .grafica, .panel, .tarea {
+  border-color: #7a5636;
+  background-color: #4a3020e0;
+}
+.resumen { box-shadow: 0 24px 70px #160d0870, inset 0 1px #fff6e510; }
+.grafica { box-shadow: 0 16px 40px #160d0870, inset 0 1px #fff6e510; }
+.panel { box-shadow: 0 18px 48px #160d0870, inset 0 1px #fff6e510; }
+.grafica figcaption, .panel h2, .tarea-titulo,
+.leyenda strong, .barra-categoria-texto strong, .meta-label { color: #fff6e5; }
+.leyenda, .barra-categoria-texto, .barra-categoria-texto .sin-tareas,
+.metricas dt, .tarea-desc, .tarea-meta, .login-descripcion { color: #ecd9bd; }
+.metricas dt, .meta-label, .barra-categoria-texto strong, .barra-categoria-texto .sin-tareas,
+label, .filtros label, .vencida { font-size: 15px; }
+.anillo { border-color: #7a5636; box-shadow: 0 0 40px #e0a45838; }
+.anillo::before { border-color: #7a5636; background: #4a3020; }
+.anillo span, .metricas dd { color: #fff6e5; }
+.metricas .kpi {
+  border-color: #7a5636;
+  background: linear-gradient(145deg, #573a26, #412a1c);
+}
+.sobretitulo { color: #e0a458; }
+.contador-tareas { border-color: #7a5636; background: #573a26; color: #ecd9bd; }
+label, .filtros label { color: #ecd9bd; }
+input, select, textarea { border-color: #7a5636; background: #302015; color: #fff6e5; }
+input::placeholder, textarea::placeholder { color: #d1b894; }
+:is(input, select, textarea, button):focus-visible {
+  border-color: #e0a458;
+  box-shadow: 0 0 0 3px #e0a45855;
+}
+.tarea {
+  border-color: #7a5636;
+  background: #4a3020e8;
+  box-shadow: 0 10px 28px #160d0855;
+}
+.tarea:hover { border-color: #a87849; box-shadow: 0 16px 32px #160d0880; }
+.categoria-tarea {
+  border-color: #e0a4588c;
+  background: #e0a45824;
+  color: #ffe0ad;
+}
+.categoria-color-1 span { background: #f0b35a; box-shadow: 0 0 14px #f0b35a8c; }
+.categoria-color-2 span { background: #e8793a; box-shadow: 0 0 14px #e8793a8c; }
+.categoria-color-3 span { background: #f5dcb0; box-shadow: 0 0 14px #f5dcb08c; }
+.categoria-color-4 span { background: #d9534f; box-shadow: 0 0 14px #d9534f8c; }
+.categoria-color-5 span { background: #9bbf5a; box-shadow: 0 0 14px #9bbf5a8c; }
+.barra-fondo { border-color: #7a5636; background: #302015; }
+.barra-categoria:has(.sin-tareas) .barra-fondo { background: #573a26; }
+.barra-categoria:has(.sin-tareas) .barra-fondo span {
+  width: 8% !important;
+  background: #b98c5c;
+  box-shadow: none;
+  opacity: 1;
+}
+.btn-primario {
+  background: linear-gradient(110deg, #e0a458, #c8702a);
+  color: #24160c;
+  box-shadow: 0 10px 24px #a95f2c5c;
+}
+.btn-primario:hover:not(:disabled) {
+  background: linear-gradient(110deg, #f0ba70, #d9853d);
+  box-shadow: 0 14px 28px #a95f2c80;
+}
+.btn-secundario { border-color: #7a5636; background: #573a26; color: #fff6e5; }
+.btn-secundario:hover:not(:disabled) { border-color: #a87849; background: #62432d; }
+.btn-peligro { border-color: #875344; background: #49291e; color: #ffb4a8; }
+.errores-formulario, .banner-error {
+  border-color: #ff7a6b66;
+  background: #49291e;
+  color: #ffd1c9;
+}
+
+.tarea-cabecera { align-items: flex-start; }
+.tarea-etiquetas { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.estado-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.estado-etiqueta svg, .tarea-acciones svg { width: 16px; height: 16px; flex: none; }
+.estado-etiqueta.estado-pendiente { color: #ff9a8f; background: #ff7a6b24; }
+.estado-etiqueta.estado-progreso { color: #ffd16b; background: #ffc24724; }
+.estado-etiqueta.estado-completada { color: #76e5a8; background: #4fd18b24; }
+.tarea.estado-pendiente { border-left: 4px solid #ff7a6b; }
+.tarea.estado-progreso { border-left: 4px solid #ffc247; }
+.tarea.estado-completada { border-left: 4px solid #4fd18b; }
+.tarea.completada .tarea-titulo { color: #ecd9bd; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.prio-etiqueta {
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.prio-etiqueta.prio-alta { border-color: #f0a36c70; background: #f0a36c1c; color: #ffc18e; }
+.prio-etiqueta.prio-media { border-color: #e0bd7870; background: #e0bd781c; color: #f0d99f; }
+.prio-etiqueta.prio-baja { border-color: #c9b39470; background: #c9b3941c; color: #e5d2b6; }
+.selector-estado.estado-pendiente {
+  border-color: #ff7a6b;
+  background-color: #ff7a6b1c;
+  color: #ffd0c9;
+}
+.selector-estado.estado-progreso {
+  border-color: #ffc247;
+  background-color: #ffc2471c;
+  color: #ffe3a1;
+}
+.selector-estado.estado-completada {
+  border-color: #4fd18b;
+  background-color: #4fd18b1c;
+  color: #a2f0c3;
+}
+.app-shell--empleado .tarea-acciones .selector-estado.estado-pendiente { border-color: #ff7a6b; background: #492820; color: #ffd0c9; }
+.app-shell--empleado .tarea-acciones .selector-estado.estado-progreso { border-color: #ffc247; background: #493a1e; color: #ffe3a1; }
+.app-shell--empleado .tarea-acciones .selector-estado.estado-completada { border-color: #4fd18b; background: #21432f; color: #a2f0c3; }
+.app-shell--empleado .tarea-acciones .selector-estado:focus-visible { box-shadow: 0 0 0 3px #e0a45855; }
+
+.tarea-desc, .tarea-meta, .categoria-tarea, .estado-etiqueta, .prio-etiqueta,
+.barra-categoria-texto, .leyenda, .sesion-identidad span, .btn, .contador-tareas,
+.login-descripcion, .error-login, .banner-error { font-size: 15px; }
+.btn-chico { font-size: 15px; }
+
+@media (max-width: 760px) {
+  .login-layout { grid-template-columns: minmax(0, 1fr); width: min(100%, 480px); min-height: 0; }
+  .login-imagen { display: none; }
+  .tarjeta-login { padding: 30px 24px; border: 0; }
+  .tarea-etiquetas { justify-content: flex-start; }
 }

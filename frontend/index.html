@@ -3,32 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panadería La Casita Del Pan</title>
+  <title>La Casita del Pan</title>
+  <link rel="icon" href="assets/logo.jpeg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main id="pantalla-login" class="pantalla-login" hidden>
-    <section class="tarjeta-login" aria-labelledby="titulo-login">
-      <span class="marca-icono login-marca" aria-hidden="true">P</span>
-      <span class="sobretitulo">PANADERÍA LA CASITA DEL PAN</span>
-      <h1 id="titulo-login">Bienvenido de nuevo</h1>
-      <p class="login-descripcion">Inicia sesión para continuar con tus tareas.</p>
-      <form id="form-login" novalidate>
-        <label for="login-correo">Correo electrónico</label>
-        <input id="login-correo" type="email" autocomplete="username" maxlength="254" required placeholder="nombre@negocio.com">
-        <label for="login-contrasena">Contraseña</label>
-        <input id="login-contrasena" type="password" autocomplete="current-password" required placeholder="Escribe tu contraseña">
-        <p id="error-login" class="error-login" role="alert" hidden></p>
-        <button id="btn-login" class="btn btn-primario" type="submit">Iniciar sesión</button>
-      </form>
-    </section>
+    <div class="login-layout">
+      <div class="login-imagen" aria-hidden="true"><img src="assets/login.png" alt=""></div>
+      <section class="tarjeta-login" aria-labelledby="titulo-login">
+        <img class="marca-logo login-marca" src="assets/logo.jpeg" alt="">
+        <span class="sobretitulo">LA CASITA DEL PAN</span>
+        <h1 id="titulo-login">Bienvenido de nuevo</h1>
+        <p class="login-descripcion">Inicia sesión para continuar con tus tareas.</p>
+        <form id="form-login" novalidate>
+          <label for="login-correo">Correo electrónico</label>
+          <input id="login-correo" type="email" autocomplete="username" maxlength="254" required placeholder="nombre@negocio.com">
+          <label for="login-contrasena">Contraseña</label>
+          <input id="login-contrasena" type="password" autocomplete="current-password" required placeholder="Escribe tu contraseña">
+          <p id="error-login" class="error-login" role="alert" hidden></p>
+          <button id="btn-login" class="btn btn-primario" type="submit">Iniciar sesión</button>
+        </form>
+      </section>
+    </div>
   </main>
 
   <div id="app-shell" hidden>
   <header class="cabecera">
     <div class="contenedor">
-      <div class="marca"><span class="marca-icono" aria-hidden="true">P</span><div>
-          <h1>Panadería La Casita Del Pan</h1>
+      <div class="marca"><img class="marca-logo" src="assets/logo.jpeg" alt=""><div>
+          <h1>La Casita del Pan</h1>
           <p>Gestión de tareas de producción, ventas y atención</p>
         </div></div>
       <div class="sesion-usuario">

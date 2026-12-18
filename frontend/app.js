@@ -3,6 +3,16 @@ const API = '/api/tareas';
 const $ = (id) => document.getElementById(id);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const ESTADOS = ['Pendiente', 'En progreso', 'Completada'];
+const CLASES_ESTADO = {
+  Pendiente: 'pendiente',
+  'En progreso': 'progreso',
+  Completada: 'completada',
+};
+const ICONOS_ESTADO = {
+  Pendiente: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>',
+  'En progreso': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 0-14-5L4 8"></path><path d="M4 4v4h4"></path><path d="M4 13a8 8 0 0 0 14 5l2-2"></path><path d="M20 20v-4h-4"></path></svg>',
+  Completada: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"></circle><path d="m8.5 12 2.3 2.3 4.8-5"></path></svg>',
+};
 const CATEGORIAS = [
   'Producción',
   'Compras y Proveedores',
@@ -196,16 +206,21 @@ function dibujarLista() {
   el.lista.innerHTML = tareasVisibles.map((t) => {
     const vencida = t.fecha_limite && t.estado !== 'Completada' && t.fecha_limite < hoyLocal();
     const opciones = ESTADOS.map((e) => `<option${e === t.estado ? ' selected' : ''}>${e}</option>`).join('');
+    const claseEstado = CLASES_ESTADO[t.estado];
+    const iconoEstado = ICONOS_ESTADO[t.estado];
     const accionesAdministrador = sesion.rol === 'administrador'
       ? `<button type="button" class="btn btn-secundario btn-chico" data-accion="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="m14 5 5 5"></path><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"></path></svg>Editar</button>
          <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="m10 11 0 6"></path><path d="m14 11 0 6"></path><path d="m5 7 1 13h12l1-13"></path><path d="M9 7V4h6v3"></path></svg>Eliminar</button>`
       : '';
     return `
-      <li class="tarea prio-${t.prioridad.toLowerCase()}${t.estado === 'Completada' ? ' completada' : ''}" data-id="${t.id}">
+      <li class="tarea estado-${claseEstado} prio-${t.prioridad.toLowerCase()}${t.estado === 'Completada' ? ' completada' : ''}" data-id="${t.id}">
         <div class="tarea-cabecera">
           <div class="tarea-identidad"><h3 class="tarea-titulo">${esc(t.titulo)}</h3>
             <span class="categoria-tarea">${esc(t.categoria)}</span></div>
-          <span class="etiqueta prio-etiqueta prio-${t.prioridad.toLowerCase()}">${esc(t.prioridad)}</span>
+          <div class="tarea-etiquetas">
+            <span class="etiqueta estado-etiqueta estado-${claseEstado}">${iconoEstado}<span>${esc(t.estado)}</span></span>
+            <span class="etiqueta prio-etiqueta prio-${t.prioridad.toLowerCase()}">${esc(t.prioridad)}</span>
+          </div>
         </div>
         ${t.descripcion ? `<p class="tarea-desc">${esc(t.descripcion)}</p>` : ''}
         <p class="tarea-meta">
@@ -214,7 +229,7 @@ function dibujarLista() {
             ${t.fecha_limite ? formatoFecha(t.fecha_limite) : 'Sin fecha'}</span>
         </p>
         <div class="tarea-acciones">
-          <select class="selector-estado" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
+          <select class="selector-estado estado-${claseEstado}" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
           ${accionesAdministrador}
         </div>
       </li>`;
