@@ -86,6 +86,11 @@ PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` 
 
 > `database/init.sql` se ejecuta al crear el volumen por primera vez. Al iniciar, la API también aplica la migración de categoría de forma segura a volúmenes existentes, sin borrar tareas ni reiniciar la base de datos.
 
+## 🗄️ Modelo de Base de Datos (Diagrama Entidad-Relación)
+
+El sistema utiliza **PostgreSQL 16** normalizado en Tercera Forma Normal (3FN), compuesto por una tabla principal (`tareas`) vinculada a cuatro catálogos maestros (`usuarios`, `categorias`, `estados` y `prioridades`).
+
+![Diagrama Entidad-Relación](docs/diagrama-er.png)
 ## API
 
 Prefijo `/api`. Los errores devuelven `{ "error": "mensaje", "detalles": ["..."] }`.
