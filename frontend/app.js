@@ -25,7 +25,8 @@ const el = {
   pantallaLogin: $('pantalla-login'), formLogin: $('form-login'),
   correoLogin: $('login-correo'), contrasenaLogin: $('login-contrasena'),
   errorLogin: $('error-login'), botonLogin: $('btn-login'), appShell: $('app-shell'),
-  nombreUsuario: $('nombre-usuario'), rolUsuario: $('rol-usuario'), botonLogout: $('btn-logout'),
+  nombreUsuario: $('nombre-usuario'), avatarUsuario: $('avatar-usuario'),
+  rolUsuario: $('rol-usuario'), botonLogout: $('btn-logout'),
   tituloRendimiento: $('titulo-rendimiento'), tituloLista: $('titulo-lista'),
   panelFormulario: $('panel-formulario'),
   lista: $('lista-tareas'), cargando: $('cargando'), vacio: $('vacio'),
@@ -44,6 +45,27 @@ let tareasVisibles = [];
 let tareasTodas = [];
 let sesion;
 let temporizadorToast;
+
+function sincronizarPills(campo) {
+  const select = $(campo);
+  if (!select) return;
+  el.form.querySelectorAll(`button[data-pill-field="${campo}"]`).forEach((opcion) => {
+    opcion.setAttribute('aria-pressed', String(opcion.dataset.pillValue === select.value));
+  });
+}
+
+el.form.addEventListener('click', (evento) => {
+  const opcion = evento.target.closest('button[data-pill-field]');
+  if (!opcion || !el.form.contains(opcion)) return;
+  const campo = opcion.dataset.pillField;
+  const select = $(campo);
+  if (!select) return;
+  select.value = opcion.dataset.pillValue;
+  sincronizarPills(campo);
+});
+
+sincronizarPills('prioridad');
+sincronizarPills('estado');
 
 const esc = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -98,7 +120,9 @@ async function mostrarAplicacion(usuario) {
   const esEmpleado = usuario.rol === 'empleado';
   el.appShell.classList.toggle('app-shell--empleado', esEmpleado);
   el.nombreUsuario.textContent = usuario.nombre;
-  el.rolUsuario.textContent = usuario.rol === 'administrador' ? 'Administrador' : 'Empleado';
+  el.avatarUsuario.textContent = String(usuario.nombre ?? '').trim().split(/\s+/)
+    .slice(0, 2).map((parte) => Array.from(parte)[0] || '').join('').toLocaleUpperCase('es') || '?';
+  el.rolUsuario.textContent = usuario.rol === 'administrador' ? 'Admin' : 'Empleado';
   el.panelFormulario.hidden = esEmpleado;
   el.tituloRendimiento.textContent = esEmpleado ? 'Mi rendimiento' : 'Rendimiento';
   el.tituloLista.textContent = esEmpleado ? 'Mis tareas asignadas' : 'Tareas';
@@ -156,10 +180,10 @@ function actualizarMetricas(todas) {
   const cuenta = (estado) => todas.filter((t) => t.estado === estado).length;
   const total = todas.length;
   const [pend, prog, comp] = ESTADOS.map(cuenta);
-  $('m-total').textContent = total;
-  $('m-pendientes').textContent = pend;
-  $('m-progreso').textContent = prog;
-  $('m-completadas').textContent = comp;
+  $('m-total').querySelector('.kpi-valor').textContent = total;
+  $('m-pendientes').querySelector('.kpi-valor').textContent = pend;
+  $('m-progreso').querySelector('.kpi-valor').textContent = prog;
+  $('m-completadas').querySelector('.kpi-valor').textContent = comp;
   el.totalAnillo.textContent = total;
 
   let acumulado = 0;
@@ -208,29 +232,45 @@ function dibujarLista() {
     const opciones = ESTADOS.map((e) => `<option${e === t.estado ? ' selected' : ''}>${e}</option>`).join('');
     const claseEstado = CLASES_ESTADO[t.estado];
     const iconoEstado = ICONOS_ESTADO[t.estado];
+    const responsable = String(t.responsable ?? '').trim();
+    const inicialesResponsable = responsable
+      ? responsable.split(/\s+/).slice(0, 2).map((parte) => Array.from(parte)[0]).join('').toLocaleUpperCase('es')
+      : '?';
+    const iconoCompletada = t.estado === 'Completada'
+      ? '<svg class="tarea-check-completada" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg>'
+      : '';
     const accionesAdministrador = sesion.rol === 'administrador'
       ? `<button type="button" class="btn btn-secundario btn-chico" data-accion="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="m14 5 5 5"></path><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"></path></svg>Editar</button>
          <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="m10 11 0 6"></path><path d="m14 11 0 6"></path><path d="m5 7 1 13h12l1-13"></path><path d="M9 7V4h6v3"></path></svg>Eliminar</button>`
       : '';
     return `
       <li class="tarea estado-${claseEstado} prio-${t.prioridad.toLowerCase()}${t.estado === 'Completada' ? ' completada' : ''}" data-id="${t.id}">
-        <div class="tarea-cabecera">
-          <div class="tarea-identidad"><h3 class="tarea-titulo">${esc(t.titulo)}</h3>
-            <span class="categoria-tarea">${esc(t.categoria)}</span></div>
+        <div class="tarea-principal">
+          <h3 class="tarea-titulo">${iconoCompletada}<span class="tarea-titulo-texto">${esc(t.titulo)}</span></h3>
+          <span class="categoria-tarea">${esc(t.categoria)}</span>
+          ${t.descripcion ? `<p class="tarea-desc">${esc(t.descripcion)}</p>` : ''}
+        </div>
+        <div class="tarea-lateral">
+          <div class="tarea-metadatos">
+            <span class="responsable-meta">
+              <span class="avatar-responsable" aria-hidden="true">${esc(inicialesResponsable)}</span>
+              <span class="responsable-detalle"><span class="meta-label">Responsable</span>
+                <span class="responsable-nombre">${esc(responsable || 'Sin asignar')}</span></span>
+            </span>
+            <span class="tarea-fecha ${vencida ? 'vencida' : ''}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+              <span class="tarea-fecha-texto"><span class="meta-label">${t.fecha_limite ? (vencida ? 'Venció' : 'Vence') : 'Fecha límite'}</span>
+                ${t.fecha_limite ? formatoFecha(t.fecha_limite) : 'Sin fecha'}</span>
+            </span>
+          </div>
           <div class="tarea-etiquetas">
             <span class="etiqueta estado-etiqueta estado-${claseEstado}">${iconoEstado}<span>${esc(t.estado)}</span></span>
             <span class="etiqueta prio-etiqueta prio-${t.prioridad.toLowerCase()}">${esc(t.prioridad)}</span>
           </div>
-        </div>
-        ${t.descripcion ? `<p class="tarea-desc">${esc(t.descripcion)}</p>` : ''}
-        <p class="tarea-meta">
-          <span><span class="meta-label">Responsable</span> ${esc(t.responsable) || 'Sin asignar'}</span>
-          <span class="${vencida ? 'vencida' : ''}"><span class="meta-label">${t.fecha_limite ? (vencida ? 'Venció' : 'Vence') : 'Fecha límite'}</span>
-            ${t.fecha_limite ? formatoFecha(t.fecha_limite) : 'Sin fecha'}</span>
-        </p>
-        <div class="tarea-acciones">
-          <select class="selector-estado estado-${claseEstado}" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
-          ${accionesAdministrador}
+          <div class="tarea-acciones">
+            <select class="selector-estado estado-${claseEstado}" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
+            ${accionesAdministrador}
+          </div>
         </div>
       </li>`;
   }).join('');
@@ -275,9 +315,11 @@ async function cargar() {
 
 function reiniciarFormulario() {
   el.form.reset();
+  sincronizarPills('prioridad');
+  sincronizarPills('estado');
   el.idTarea.value = '';
   el.errores.hidden = true;
-  el.tituloForm.textContent = 'Nueva tarea';
+  el.tituloForm.textContent = '+ Crear Nueva Tarea';
   el.guardar.textContent = 'Crear tarea';
   el.cancelar.hidden = true;
 }
@@ -312,6 +354,8 @@ el.reintentar.addEventListener('click', cargar);
 
 function editar(tarea) {
   campos.forEach((c) => { $(c).value = tarea[c] ?? ''; });
+  sincronizarPills('prioridad');
+  sincronizarPills('estado');
   el.idTarea.value = tarea.id;
   el.tituloForm.textContent = 'Editar tarea';
   el.guardar.textContent = 'Guardar cambios';
