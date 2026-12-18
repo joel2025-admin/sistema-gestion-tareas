@@ -1,6 +1,10 @@
-# Panadería La Casita Del Pan
+# Sistema de gestión — La Casita del Pan
 
-Sistema de gestión para **Panadería La Casita Del Pan**. Permite organizar tareas de producción, compras, ventas, promoción y mantenimiento; asignarlas a responsables, priorizarlas y seguir su avance.
+Sistema de gestión para la panadería **La Casita del Pan**. Organiza las tareas de producción, compras, ventas, promoción y mantenimiento; permite asignarlas a responsables, priorizarlas y seguir su avance.
+
+Las cinco categorías disponibles son **Producción**, **Compras y Proveedores**, **Ventas y Atención**, **Marketing y Promoción** y **Mantenimiento y Limpieza**.
+
+El acceso se realiza con los roles **Administrador** y **Empleado**. El administrador puede crear, asignar, editar y eliminar tareas; cada empleado consulta sus tareas asignadas y puede actualizar su estado.
 
 Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: contenerización con Docker, orquestación con Docker Compose e integración continua con GitHub Actions.
 
@@ -40,7 +44,7 @@ Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: conteneri
 
 ## Base de datos
 
-PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` y `prioridades`. Cada tarea conserva sus datos actuales y se relaciona mediante claves foráneas con el usuario responsable (si se asigna), su categoría, su estado y su prioridad. Al iniciar, la API también prepara estas tablas y relaciones si la base ya existía; no borra las tareas guardadas.
+PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` y `prioridades`. Cada tarea se relaciona mediante claves foráneas con su responsable (si se asigna), categoría, estado y prioridad. Al iniciar, la API prepara estas tablas y relaciones incluso si la base ya existía, sin borrar las tareas guardadas.
 
 ## Requisitos previos
 
@@ -52,7 +56,7 @@ PostgreSQL contiene cinco tablas: `usuarios`, `tareas`, `categorias`, `estados` 
 
 1. **Clonar el repositorio**
    ```bash
-   git clone <URL-de-tu-repositorio>
+   git clone https://github.com/joel2025-admin/sistema-gestion-tareas.git
    cd sistema-gestion-tareas
    ```
 2. **Crear tu archivo de variables de entorno** (en PowerShell de Windows)
@@ -98,6 +102,12 @@ Son cuentas de demostración; no uses estas credenciales en un entorno real.
 
 Prefijo `/api`. Salvo `GET /api/health`, las rutas requieren iniciar sesión y usan una cookie HttpOnly. Los errores devuelven `{ "error": "mensaje", "detalles": ["..."] }`.
 
+### Acceso y cierre de sesión
+
+- La pantalla de inicio de sesión está disponible en **`/login`**.
+- El botón de cierre de sesión envía **`POST /api/logout`** y vuelve a mostrar `/login`. No existe una ruta web independiente `/logout`.
+- **Administrador:** gestiona y asigna tareas. **Empleado:** consulta sus tareas y puede cambiar su estado.
+
 | Método | Ruta | Descripción |
 |--------|------|-------------|
 | GET | `/api/health` | Estado del servidor y de la conexión a la base de datos (200, o 503 si la base no responde) |
@@ -111,7 +121,7 @@ Prefijo `/api`. Salvo `GET /api/health`, las rutas requieren iniciar sesión y u
 | PATCH | `/api/tareas/:id/estado` | Cambia solo el estado; empleado únicamente de sus tareas |
 | DELETE | `/api/tareas/:id` | Elimina una tarea (solo administrador) |
 
-**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `usuario_id` (responsable), `categoria`, `prioridad`, `estado`, `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Las categorías son `Producción`, `Compras y Proveedores`, `Ventas y Atención`, `Marketing y Promoción` y `Mantenimiento y Limpieza`. Si no se indica categoría, se asigna `Producción`.
+**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `usuario_id` (responsable), `categoria`, `prioridad`, `estado`, `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Si no se indica categoría, se asigna `Producción`.
 
 Ejemplo:
 ```bash
@@ -134,19 +144,25 @@ npm test        # 27 pruebas unitarias y de integración, sin base de datos
 
 ## Flujo de ramas y commits sugerido
 
-- `main`: código estable, listo para desplegar. Solo recibe cambios desde `develop` mediante Pull Request.
-- `develop`: integración del trabajo en curso.
-- `feature/<descripcion-corta>`: una rama por funcionalidad (por ejemplo `feature/filtro-por-responsable`), creada desde `develop`.
-- `fix/<descripcion-corta>`: corrección de errores.
+- `main`: rama estable; recibe cambios mediante Pull Request.
+- `feature/<descripcion-corta>`: una rama por funcionalidad (por ejemplo `feature/filtro-por-responsable`), creada desde `main`.
 
-Flujo: crear la rama → hacer commits pequeños → `git push` → abrir Pull Request hacia `develop` → esperar que el CI esté en verde → revisar y fusionar.
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c feature/descripcion-corta
+# hacer cambios y commits
+git push -u origin feature/descripcion-corta
+```
+
+Después, abre un Pull Request de `feature/...` hacia `main`, espera que el CI esté en verde, revisa y fusiona.
 
 Mensajes de commit claros, en español y en infinitivo o pasado, con un prefijo opcional:
 `feat: agregar filtro por responsable` · `fix: corregir validación de fecha límite` · `docs: actualizar README` · `ci: añadir caché de dependencias`.
 
 ## Integración continua (CI)
 
-El archivo `.github/workflows/ci.yml` se ejecuta en cada `push` y `pull_request` hacia `main` y `develop`, con dos trabajos:
+El archivo `.github/workflows/ci.yml` se ejecuta en cada `push` y en los `pull_request` hacia `main` o `develop`, con dos trabajos:
 
 1. **Validación y pruebas del backend**: instala dependencias con `npm ci`, valida la sintaxis (`npm run lint`) y ejecuta las pruebas (`npm test`).
 2. **Construcción de imágenes Docker** (solo si el trabajo anterior pasó): valida `docker compose config` con `.env.example` y construye las imágenes del backend y del frontend para comprobar que compilan sin errores.

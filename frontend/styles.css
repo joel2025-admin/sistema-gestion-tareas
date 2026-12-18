@@ -1005,21 +1005,21 @@ input::placeholder, textarea::placeholder { color: #8e9bb8; opacity: 1; }
 }
 :root {
   color-scheme: dark;
-  --fondo: #2a1a10;
-  --superficie: #4a3020;
+  --fondo: #3a2a20;
+  --superficie: #5a4535d9;
   --tinta: #fff6e5;
-  --tinta-suave: #ecd9bd;
-  --borde: #7a5636;
-  --primario: #e0a458;
-  --primario-hover: #efbd78;
+  --tinta-suave: #eadcc6;
+  --borde: #8a6f55;
+  --primario: #e8b86d;
+  --primario-hover: #f0c77e;
   --pendiente: #ff7a6b;
   --progreso: #ffc247;
   --completada: #4fd18b;
   --prio-alta: #f0a36c;
   --prio-media: #e0bd78;
   --prio-baja: #c9b394;
-  --foco: #e0a458;
-  --kpi-total: #e0a458;
+  --foco: #e8b86d;
+  --kpi-total: #e8b86d;
   --kpi-pendiente: #ff7a6b;
   --kpi-progreso: #ffc247;
   --kpi-completada: #4fd18b;
@@ -1027,98 +1027,95 @@ input::placeholder, textarea::placeholder { color: #8e9bb8; opacity: 1; }
 
 body {
   background:
-    radial-gradient(ellipse at 10% 5%, #d9a05b26 0, transparent 34rem),
-    radial-gradient(ellipse at 88% 18%, #d9a05b18 0, transparent 32rem),
-    linear-gradient(135deg, #1f130c, #3b2414);
-  color: #fff3e0;
+    radial-gradient(ellipse at 10% 5%, #f3dcb826 0, transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, #f3dcb81a 0, transparent 32rem),
+    linear-gradient(135deg, #3a2a20, #54402f);
+  color: #fff6e5;
 }
 .cabecera {
-  border-bottom-color: #6b4a30;
-  background: #3a2618d9;
-  color: #fff3e0;
-  box-shadow: 0 8px 32px #160d08a0;
+  border-bottom-color: #8a6f55;
+  background: #5a4535d9;
+  color: #fff6e5;
+  box-shadow: 0 8px 24px #20160f30;
 }
-.cabecera p, .sesion-identidad span { color: #e0c9a8; }
-.sesion-identidad strong { color: #fff3e0; }
+.cabecera p, .sesion-identidad span { color: #eadcc6; }
+.sesion-identidad strong { color: #fff6e5; }
 .marca-icono {
-  border-color: #6b4a30;
-  background: linear-gradient(145deg, #e0a45835, #c8702a2b);
-  box-shadow: 0 8px 22px #160d0880;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 6px 16px #20160f24;
 }
 .pantalla-login {
   background:
-    radial-gradient(ellipse at 18% 18%, #d9a05b30 0, transparent 34rem),
-    radial-gradient(ellipse at 84% 78%, #d9a05b1c 0, transparent 32rem),
-    linear-gradient(135deg, #1f130c, #3b2414);
+    radial-gradient(ellipse at 18% 18%, #f3dcb826 0, transparent 34rem),
+    radial-gradient(ellipse at 84% 78%, #f3dcb81a 0, transparent 32rem),
+    linear-gradient(135deg, #3a2a20, #54402f);
 }
 .tarjeta-login {
-  border-color: #6b4a30;
-  background: #3a2618e8;
-  box-shadow: 0 28px 90px #160d08b0, inset 0 1px #fff3e012;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 16px 36px #20160f30, inset 0 1px #fff6e510;
 }
-.tarjeta-login h1, .panel h2, .tarea-titulo { color: #fff3e0; }
+.tarjeta-login h1, .panel h2, .tarea-titulo { color: #fff6e5; }
 .resumen {
-  border-color: #6b4a30;
-  background: #3a2618c9;
-  box-shadow: 0 24px 70px #160d0870, inset 0 1px #fff3e010;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 12px 28px #20160f24, inset 0 1px #fff6e510;
 }
 .grafica {
-  border-color: #6b4a30;
-  background: #3a2618d9;
-  box-shadow: 0 16px 40px #160d0870, inset 0 1px #fff3e010;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 10px 24px #20160f20, inset 0 1px #fff6e510;
 }
-.grafica figcaption, .leyenda strong, .barra-categoria-texto strong { color: #fff3e0; }
-.leyenda, .barra-categoria-texto, .barra-categoria-texto .sin-tareas { color: #e0c9a8; }
-.anillo { border-color: #6b4a30; box-shadow: 0 0 40px #e0a45824; }
-.anillo::before { border-color: #6b4a30; background: #3a2618; }
-.anillo span, .metricas dd { color: #fff3e0; }
+.grafica figcaption, .leyenda strong, .barra-categoria-texto strong { color: #fff6e5; }
+.leyenda, .barra-categoria-texto, .barra-categoria-texto .sin-tareas { color: #eadcc6; }
+.anillo { border-color: #8a6f55; box-shadow: 0 0 40px #e0a45838; }
+.anillo::before { border-color: #8a6f55; background: #5a4535; }
+.anillo span, .metricas dd { color: #fff6e5; }
 .panel {
-  border-color: #6b4a30;
-  background: #3a2618e0;
-  box-shadow: 0 18px 48px #160d0870, inset 0 1px #fff3e010;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 12px 28px #20160f24, inset 0 1px #fff6e510;
 }
 .grafica:hover, .panel:hover {
-  border-color: #a87849;
-  box-shadow: 0 20px 46px #160d08a0, inset 0 1px #fff3e014;
+  border-color: #9c8065;
+  box-shadow: 0 14px 30px #20160f30, inset 0 1px #fff6e512;
 }
 .metricas .kpi {
-  border-color: #6b4a30;
-  background: linear-gradient(145deg, #49301eeb, #352316eb);
-  box-shadow: 0 12px 30px #160d0860, inset 0 1px #fff3e010;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 8px 20px #20160f20, inset 0 1px #fff6e510;
 }
 .metricas .kpi:hover {
-  border-color: #a87849;
-  box-shadow: 0 18px 34px #160d087a, inset 0 1px #fff3e014;
+  border-color: #9c8065;
+  box-shadow: 0 10px 24px #20160f28, inset 0 1px #fff6e512;
 }
-.sobretitulo { color: #e0a458; font-size: 15px; }
-.metricas dt, .tarea-desc, .tarea-meta { color: #e0c9a8; }
+.sobretitulo { color: #e8b86d; font-size: 15px; }
+.metricas dt, .tarea-desc, .tarea-meta { color: #eadcc6; }
 .contador-tareas {
-  border-color: #6b4a30;
-  background: #49301e;
-  color: #e0c9a8;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  color: #eadcc6;
 }
-label { color: #f0dfc7; }
+label { color: #eadcc6; }
 input, select, textarea {
-  border-color: #6b4a30;
-  background: #281a11;
-  color: #fff3e0;
+  border-color: #8a6f55;
+  background: #3a2a20cc;
+  color: #fff6e5;
 }
-input::placeholder, textarea::placeholder { color: #c5aa86; }
+input::placeholder, textarea::placeholder { color: #eadcc6; }
 :is(input, select, textarea, button):focus-visible {
-  border-color: #e0a458;
-  box-shadow: 0 0 0 3px #e0a45845;
+  border-color: #e8b86d;
+  box-shadow: 0 0 0 3px #e8b86d55;
 }
-.filtros label { color: #e0c9a8; }
-.meta-label { color: #fff3e0; }
+.filtros label { color: #eadcc6; }
+.meta-label { color: #fff6e5; }
 .tarea {
-  border-color: #6b4a30;
-  background: #3a2618e0;
-  box-shadow: 0 10px 28px #160d0855;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 8px 20px #20160f20;
 }
-.tarea:hover {
-  border-color: #a87849;
-  box-shadow: 0 16px 32px #160d0880;
-}
+.tarea:hover { border-color: #9c8065; box-shadow: 0 10px 24px #20160f28; }
 .categoria-tarea {
   border-color: #e0a45866;
   background: #e0a4581a;
@@ -1137,16 +1134,16 @@ input::placeholder, textarea::placeholder { color: #c5aa86; }
 .barra-categoria:has(.sin-tareas) .barra-fondo { background: #49301e; }
 .barra-categoria:has(.sin-tareas) .barra-fondo span { background: #a98962; }
 .btn-primario {
-  background: linear-gradient(110deg, #e0a458, #c8702a);
-  color: #1f130c;
-  box-shadow: 0 10px 24px #a95f2c4a;
+  background: linear-gradient(110deg, #e8b86d, #d08a45);
+  color: #2b2118;
+  box-shadow: 0 8px 20px #20160f30;
 }
 .btn-primario:hover:not(:disabled) {
-  background: linear-gradient(110deg, #efbd78, #d9853d);
-  box-shadow: 0 14px 28px #a95f2c70;
+  background: linear-gradient(110deg, #f0c77e, #d99550);
+  box-shadow: 0 10px 24px #20160f38;
 }
-.btn-secundario { border-color: #6b4a30; background: #49301e; color: #fff3e0; }
-.btn-secundario:hover:not(:disabled) { border-color: #a87849; background: #553923; }
+.btn-secundario { border-color: #8a6f55; background: #5a4535d9; color: #fff6e5; }
+.btn-secundario:hover:not(:disabled) { border-color: #9c8065; background: #654e3b; }
 .btn-peligro { border-color: #875344; background: #49291e; color: #ffad9e; }
 .btn-peligro:hover:not(:disabled) { border-color: #ff8a75; background: #5a3023; }
 .errores-formulario, .error-login {
@@ -1173,28 +1170,28 @@ input::placeholder, textarea::placeholder { color: #c5aa86; }
 body {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 10% 5%, #e0a4582b 0, transparent 34rem),
-    radial-gradient(ellipse at 88% 18%, #fff6e51c 0, transparent 32rem),
-    linear-gradient(135deg, #2a1a10, #4a2e1b);
+    radial-gradient(ellipse at 10% 5%, #f3dcb826 0, transparent 34rem),
+    radial-gradient(ellipse at 88% 18%, #f3dcb81a 0, transparent 32rem),
+    linear-gradient(135deg, #3a2a20, #54402f);
   color: #fff6e5;
   font-family: Inter, "Segoe UI", sans-serif;
   font-size: 16px;
 }
 
 .cabecera {
-  border-bottom-color: #7a5636;
-  background: #4a3020dc;
+  border-bottom-color: #8a6f55;
+  background: #5a4535d9;
   color: #fff6e5;
   backdrop-filter: blur(18px);
 }
-.cabecera p, .sesion-identidad span { color: #ecd9bd; font-size: 15px; }
+.cabecera p, .sesion-identidad span { color: #eadcc6; font-size: 15px; }
 .sesion-identidad strong { color: #fff6e5; font-size: 15px; }
 .marca-logo {
   display: block;
   flex: none;
   width: 48px;
   height: 48px;
-  border: 1px solid #7a5636;
+  border: 1px solid #8a6f55;
   border-radius: 14px;
   object-fit: cover;
   box-shadow: 0 8px 22px #160d0880;
@@ -1203,9 +1200,9 @@ body {
 .pantalla-login {
   padding: clamp(16px, 3vw, 40px);
   background:
-    radial-gradient(ellipse at 18% 18%, #e0a45830 0, transparent 34rem),
-    radial-gradient(ellipse at 84% 78%, #fff6e51c 0, transparent 32rem),
-    linear-gradient(135deg, #2a1a10, #4a2e1b);
+    radial-gradient(ellipse at 18% 18%, #f3dcb826 0, transparent 34rem),
+    radial-gradient(ellipse at 84% 78%, #f3dcb81a 0, transparent 32rem),
+    linear-gradient(135deg, #3a2a20, #54402f);
 }
 .login-layout {
   display: grid;
@@ -1213,10 +1210,10 @@ body {
   width: min(100%, 1180px);
   min-height: min(680px, calc(100vh - 80px));
   overflow: hidden;
-  border: 1px solid #7a5636;
+  border: 1px solid #8a6f55;
   border-radius: 24px;
-  background: #4a3020e8;
-  box-shadow: 0 28px 90px #160d08b0, inset 0 1px #fff3e012;
+  background: #5a4535d9;
+  box-shadow: 0 16px 36px #20160f30, inset 0 1px #fff6e510;
 }
 .login-imagen { min-width: 0; min-height: 100%; }
 .login-imagen img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1226,55 +1223,55 @@ body {
   max-width: none;
   padding: clamp(30px, 4vw, 52px);
   border: 0;
-  border-left: 1px solid #7a5636;
+  border-left: 1px solid #8a6f55;
   border-radius: 0;
-  background: #4a3020e8;
+  background: #5a4535d9;
   box-shadow: none;
   animation: entrar-login 0.3s ease both;
 }
 .login-marca { margin: 0 0 20px; }
 .tarjeta-login h1 { color: #fff6e5; }
-.login-descripcion { color: #ecd9bd; }
+.login-descripcion { color: #eadcc6; }
 .error-login { border-color: #ff7a6b66; background: #ff7a6b1a; color: #ffd1c9; }
 
 .resumen, .grafica, .panel, .tarea {
-  border-color: #7a5636;
-  background-color: #4a3020e0;
+  border-color: #8a6f55;
+  background-color: #5a4535d9;
 }
-.resumen { box-shadow: 0 24px 70px #160d0870, inset 0 1px #fff6e510; }
-.grafica { box-shadow: 0 16px 40px #160d0870, inset 0 1px #fff6e510; }
-.panel { box-shadow: 0 18px 48px #160d0870, inset 0 1px #fff6e510; }
+.resumen { box-shadow: 0 12px 28px #20160f24, inset 0 1px #fff6e510; }
+.grafica { box-shadow: 0 10px 24px #20160f20, inset 0 1px #fff6e510; }
+.panel { box-shadow: 0 12px 28px #20160f24, inset 0 1px #fff6e510; }
 .grafica figcaption, .panel h2, .tarea-titulo,
 .leyenda strong, .barra-categoria-texto strong, .meta-label { color: #fff6e5; }
 .leyenda, .barra-categoria-texto, .barra-categoria-texto .sin-tareas,
-.metricas dt, .tarea-desc, .tarea-meta, .login-descripcion { color: #ecd9bd; }
+.metricas dt, .tarea-desc, .tarea-meta, .login-descripcion { color: #eadcc6; }
 .metricas dt, .meta-label, .barra-categoria-texto strong, .barra-categoria-texto .sin-tareas,
 label, .filtros label, .vencida { font-size: 15px; }
-.anillo { border-color: #7a5636; box-shadow: 0 0 40px #e0a45838; }
-.anillo::before { border-color: #7a5636; background: #4a3020; }
+.anillo { border-color: #8a6f55; box-shadow: 0 0 40px #e0a45838; }
+.anillo::before { border-color: #8a6f55; background: #5a4535; }
 .anillo span, .metricas dd { color: #fff6e5; }
 .metricas .kpi {
-  border-color: #7a5636;
-  background: linear-gradient(145deg, #573a26, #412a1c);
+  border-color: #8a6f55;
+  background: #5a4535d9;
 }
-.sobretitulo { color: #e0a458; }
-.contador-tareas { border-color: #7a5636; background: #573a26; color: #ecd9bd; }
-label, .filtros label { color: #ecd9bd; }
-input, select, textarea { border-color: #7a5636; background: #302015; color: #fff6e5; }
-input::placeholder, textarea::placeholder { color: #d1b894; }
+.sobretitulo { color: #e8b86d; }
+.contador-tareas { border-color: #8a6f55; background: #5a4535d9; color: #eadcc6; }
+label, .filtros label { color: #eadcc6; }
+input, select, textarea { border-color: #8a6f55; background: #3a2a20cc; color: #fff6e5; }
+input::placeholder, textarea::placeholder { color: #eadcc6; }
 :is(input, select, textarea, button):focus-visible {
-  border-color: #e0a458;
-  box-shadow: 0 0 0 3px #e0a45855;
+  border-color: #e8b86d;
+  box-shadow: 0 0 0 3px #e8b86d55;
 }
 .tarea {
-  border-color: #7a5636;
-  background: #4a3020e8;
-  box-shadow: 0 10px 28px #160d0855;
+  border-color: #8a6f55;
+  background: #5a4535d9;
+  box-shadow: 0 8px 20px #20160f20;
 }
-.tarea:hover { border-color: #a87849; box-shadow: 0 16px 32px #160d0880; }
+.tarea:hover { border-color: #9c8065; box-shadow: 0 10px 24px #20160f28; }
 .categoria-tarea {
-  border-color: #e0a4588c;
-  background: #e0a45824;
+  border-color: #e8b86d8c;
+  background: #e8b86d24;
   color: #ffe0ad;
 }
 .categoria-color-1 span { background: #f0b35a; box-shadow: 0 0 14px #f0b35a8c; }
@@ -1282,7 +1279,7 @@ input::placeholder, textarea::placeholder { color: #d1b894; }
 .categoria-color-3 span { background: #f5dcb0; box-shadow: 0 0 14px #f5dcb08c; }
 .categoria-color-4 span { background: #d9534f; box-shadow: 0 0 14px #d9534f8c; }
 .categoria-color-5 span { background: #9bbf5a; box-shadow: 0 0 14px #9bbf5a8c; }
-.barra-fondo { border-color: #7a5636; background: #302015; }
+.barra-fondo { border-color: #8a6f55; background: #3a2a20cc; }
 .barra-categoria:has(.sin-tareas) .barra-fondo { background: #573a26; }
 .barra-categoria:has(.sin-tareas) .barra-fondo span {
   width: 8% !important;
@@ -1291,16 +1288,16 @@ input::placeholder, textarea::placeholder { color: #d1b894; }
   opacity: 1;
 }
 .btn-primario {
-  background: linear-gradient(110deg, #e0a458, #c8702a);
-  color: #24160c;
-  box-shadow: 0 10px 24px #a95f2c5c;
+  background: linear-gradient(110deg, #e8b86d, #d08a45);
+  color: #2b2118;
+  box-shadow: 0 8px 20px #20160f30;
 }
 .btn-primario:hover:not(:disabled) {
-  background: linear-gradient(110deg, #f0ba70, #d9853d);
-  box-shadow: 0 14px 28px #a95f2c80;
+  background: linear-gradient(110deg, #f0c77e, #d99550);
+  box-shadow: 0 10px 24px #20160f38;
 }
-.btn-secundario { border-color: #7a5636; background: #573a26; color: #fff6e5; }
-.btn-secundario:hover:not(:disabled) { border-color: #a87849; background: #62432d; }
+.btn-secundario { border-color: #8a6f55; background: #5a4535d9; color: #fff6e5; }
+.btn-secundario:hover:not(:disabled) { border-color: #9c8065; background: #654e3b; }
 .btn-peligro { border-color: #875344; background: #49291e; color: #ffb4a8; }
 .errores-formulario, .banner-error {
   border-color: #ff7a6b66;
@@ -1330,7 +1327,7 @@ input::placeholder, textarea::placeholder { color: #d1b894; }
 .tarea.estado-pendiente { border-left: 4px solid #ff7a6b; }
 .tarea.estado-progreso { border-left: 4px solid #ffc247; }
 .tarea.estado-completada { border-left: 4px solid #4fd18b; }
-.tarea.completada .tarea-titulo { color: #ecd9bd; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.tarea.completada .tarea-titulo { color: #eadcc6; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .prio-etiqueta {
   min-height: 30px;
   padding: 5px 10px;
@@ -1360,7 +1357,7 @@ input::placeholder, textarea::placeholder { color: #d1b894; }
 .app-shell--empleado .tarea-acciones .selector-estado.estado-pendiente { border-color: #ff7a6b; background: #492820; color: #ffd0c9; }
 .app-shell--empleado .tarea-acciones .selector-estado.estado-progreso { border-color: #ffc247; background: #493a1e; color: #ffe3a1; }
 .app-shell--empleado .tarea-acciones .selector-estado.estado-completada { border-color: #4fd18b; background: #21432f; color: #a2f0c3; }
-.app-shell--empleado .tarea-acciones .selector-estado:focus-visible { box-shadow: 0 0 0 3px #e0a45855; }
+.app-shell--empleado .tarea-acciones .selector-estado:focus-visible { box-shadow: 0 0 0 3px #e8b86d55; }
 
 .tarea-desc, .tarea-meta, .categoria-tarea, .estado-etiqueta, .prio-etiqueta,
 .barra-categoria-texto, .leyenda, .sesion-identidad span, .btn, .contador-tareas,
