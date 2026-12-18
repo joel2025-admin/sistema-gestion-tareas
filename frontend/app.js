@@ -141,8 +141,8 @@ function dibujarLista() {
         </p>
         <div class="tarea-acciones">
           <select class="selector-estado" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
-          <button type="button" class="btn btn-secundario btn-chico" data-accion="editar">Editar</button>
-          <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar">Eliminar</button>
+          <button type="button" class="btn btn-secundario btn-chico" data-accion="editar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="m14 5 5 5"></path><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"></path></svg>Editar</button>
+          <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" focusable="false"><path d="M4 7h16"></path><path d="m10 11 0 6"></path><path d="m14 11 0 6"></path><path d="m5 7 1 13h12l1-13"></path><path d="M9 7V4h6v3"></path></svg>Eliminar</button>
         </div>
       </li>`;
   }).join('');
