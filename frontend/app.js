@@ -16,6 +16,7 @@ const el = {
   correoLogin: $('login-correo'), contrasenaLogin: $('login-contrasena'),
   errorLogin: $('error-login'), botonLogin: $('btn-login'), appShell: $('app-shell'),
   nombreUsuario: $('nombre-usuario'), rolUsuario: $('rol-usuario'), botonLogout: $('btn-logout'),
+  tituloRendimiento: $('titulo-rendimiento'), tituloLista: $('titulo-lista'),
   panelFormulario: $('panel-formulario'),
   lista: $('lista-tareas'), cargando: $('cargando'), vacio: $('vacio'),
   banner: $('banner-error'), textoError: $('texto-error'), reintentar: $('btn-reintentar'),
@@ -84,10 +85,14 @@ function mostrarLogin(mensaje) {
 
 async function mostrarAplicacion(usuario) {
   sesion = usuario;
+  const esEmpleado = usuario.rol === 'empleado';
+  el.appShell.classList.toggle('app-shell--empleado', esEmpleado);
   el.nombreUsuario.textContent = usuario.nombre;
   el.rolUsuario.textContent = usuario.rol === 'administrador' ? 'Administrador' : 'Empleado';
-  el.panelFormulario.hidden = usuario.rol !== 'administrador';
-  if (usuario.rol === 'administrador') await cargarUsuarios();
+  el.panelFormulario.hidden = esEmpleado;
+  el.tituloRendimiento.textContent = esEmpleado ? 'Mi rendimiento' : 'Rendimiento';
+  el.tituloLista.textContent = esEmpleado ? 'Mis tareas asignadas' : 'Tareas';
+  if (!esEmpleado) await cargarUsuarios();
   el.pantallaLogin.hidden = true;
   el.appShell.hidden = false;
 }
