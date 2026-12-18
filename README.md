@@ -1,6 +1,6 @@
-# Sistema de gestión de tareas
+# Panadería La Casita Del Pan
 
-**Puesto de Trabajo Digital** para un emprendimiento u organización local (una panadería-cafetería, una tienda, una asociación, un taller…). Permite registrar tareas, asignarlas a responsables, priorizarlas, seguir su avance y ver un resumen del estado del trabajo. Todo el sistema (interfaz, API, mensajes, logs y documentación) está en español.
+Sistema de gestión para **Panadería La Casita Del Pan**. Permite organizar tareas de producción, compras, ventas, promoción y mantenimiento; asignarlas a responsables, priorizarlas y seguir su avance.
 
 Proyecto de la unidad didáctica **Despliegue y Operación (DevOps)**: contenerización con Docker, orquestación con Docker Compose e integración continua con GitHub Actions.
 
@@ -111,7 +111,7 @@ Prefijo `/api`. Salvo `GET /api/health`, las rutas requieren iniciar sesión y u
 | PATCH | `/api/tareas/:id/estado` | Cambia solo el estado; empleado únicamente de sus tareas |
 | DELETE | `/api/tareas/:id` | Elimina una tarea (solo administrador) |
 
-**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `usuario_id` (responsable), `categoria`, `prioridad`, `estado`, `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Si no se indica categoría, se asigna `Operaciones`.
+**Campos de una tarea:** `id`, `titulo` (obligatorio, máx. 150), `descripcion`, `usuario_id` (responsable), `categoria`, `prioridad`, `estado`, `fecha_limite` (`AAAA-MM-DD`) y `creado_en`. Las categorías son `Producción`, `Compras y Proveedores`, `Ventas y Atención`, `Marketing y Promoción` y `Mantenimiento y Limpieza`. Si no se indica categoría, se asigna `Producción`.
 
 Ejemplo:
 ```bash

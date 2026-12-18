@@ -42,8 +42,8 @@ CREATE TABLE IF NOT EXISTS prioridades (
 );
 
 INSERT INTO categorias (nombre) VALUES
-    ('Operaciones'), ('Compras y Proveedores'), ('Ventas y Promoción'),
-    ('Mantenimiento'), ('Administración')
+    ('Producción'), ('Compras y Proveedores'), ('Ventas y Atención'),
+    ('Marketing y Promoción'), ('Mantenimiento y Limpieza')
 ON CONFLICT (nombre) DO NOTHING;
 
 INSERT INTO estados (nombre) VALUES
@@ -60,9 +60,9 @@ CREATE TABLE IF NOT EXISTS tareas (
     descripcion  TEXT NOT NULL DEFAULT '',
     responsable  VARCHAR(100) NOT NULL DEFAULT '',
     usuario_id   INTEGER REFERENCES usuarios(id),
-    categoria    VARCHAR(40) NOT NULL DEFAULT 'Operaciones'
+    categoria    VARCHAR(40) NOT NULL DEFAULT 'Producción'
                  CONSTRAINT chk_tareas_categoria
-                 CHECK (categoria IN ('Operaciones', 'Compras y Proveedores', 'Ventas y Promoción', 'Mantenimiento', 'Administración')),
+                 CHECK (categoria IN ('Producción', 'Compras y Proveedores', 'Ventas y Atención', 'Marketing y Promoción', 'Mantenimiento y Limpieza')),
     prioridad    VARCHAR(10) NOT NULL DEFAULT 'Media'
                  CHECK (prioridad IN ('Baja', 'Media', 'Alta')),
     estado       VARCHAR(20) NOT NULL DEFAULT 'Pendiente'
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS tareas (
 );
 
 -- También actualiza de forma segura tablas creadas con versiones anteriores.
-ALTER TABLE tareas ADD COLUMN IF NOT EXISTS categoria VARCHAR(40) NOT NULL DEFAULT 'Operaciones';
+ALTER TABLE tareas ADD COLUMN IF NOT EXISTS categoria VARCHAR(40) NOT NULL DEFAULT 'Producción';
 ALTER TABLE tareas ADD COLUMN IF NOT EXISTS usuario_id INTEGER REFERENCES usuarios(id);
 
 INSERT INTO usuarios (nombre)
@@ -95,7 +95,7 @@ BEGIN
         WHERE conname = 'chk_tareas_categoria' AND conrelid = 'tareas'::regclass
     ) THEN
         ALTER TABLE tareas ADD CONSTRAINT chk_tareas_categoria
-            CHECK (categoria IN ('Operaciones', 'Compras y Proveedores', 'Ventas y Promoción', 'Mantenimiento', 'Administración'));
+            CHECK (categoria IN ('Producción', 'Compras y Proveedores', 'Ventas y Atención', 'Marketing y Promoción', 'Mantenimiento y Limpieza'));
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_tareas_categoria' AND conrelid = 'tareas'::regclass) THEN
         ALTER TABLE tareas ADD CONSTRAINT fk_tareas_categoria FOREIGN KEY (categoria) REFERENCES categorias(nombre);
@@ -118,12 +118,16 @@ CREATE INDEX IF NOT EXISTS idx_tareas_categoria ON tareas (categoria);
 -- Datos de ejemplo de una panadería-cafetería local (solo si la tabla está vacía).
 INSERT INTO tareas (titulo, descripcion, responsable, categoria, prioridad, estado, fecha_limite)
 SELECT * FROM (VALUES
-  ('Pedir harina y levadura', 'Hacer el pedido semanal al molino de la zona.', 'Rosa Quispe', 'Compras y Proveedores', 'Alta', 'Pendiente', CURRENT_DATE + 2),
-  ('Actualizar la carta de temporada', 'Incluir los nuevos panes con quinua y los precios revisados.', 'Mario Huamán', 'Ventas y Promoción', 'Media', 'En progreso', CURRENT_DATE + 7),
-  ('Revisar la caja del fin de semana', 'Cuadrar ventas en efectivo y pagos digitales.', 'Lucía Condori', 'Administración', 'Alta', 'Pendiente', CURRENT_DATE + 1),
-  ('Publicar promoción en redes sociales', 'Foto y texto del combo de desayuno para el lunes.', 'Mario Huamán', 'Ventas y Promoción', 'Baja', 'Pendiente', CURRENT_DATE + 5),
-  ('Mantenimiento del horno', 'Coordinar la visita del técnico y limpiar los quemadores.', 'Rosa Quispe', 'Mantenimiento', 'Media', 'Completada', CURRENT_DATE - 3),
-  ('Capacitar al nuevo personal de atención', 'Explicar el uso del punto de venta y el trato al cliente.', 'Lucía Condori', 'Operaciones', 'Media', 'En progreso', CURRENT_DATE + 10)
+  ('Hornear pan del día', 'Preparar y hornear la tanda de pan fresco para la apertura.', 'Rosa Quispe', 'Producción', 'Alta', 'Pendiente', CURRENT_DATE + 1),
+  ('Preparar masa para bollería', 'Dejar fermentando la masa de croissants y panes dulces.', 'Mario Huamán', 'Producción', 'Media', 'En progreso', CURRENT_DATE + 1),
+  ('Pedir harina y levadura', 'Confirmar con el proveedor el pedido semanal de harina y levadura.', 'Rosa Quispe', 'Compras y Proveedores', 'Alta', 'Pendiente', CURRENT_DATE + 2),
+  ('Revisar stock de mantequilla', 'Verificar existencias y coordinar la reposición con el proveedor.', 'Mario Huamán', 'Compras y Proveedores', 'Media', 'Pendiente', CURRENT_DATE + 2),
+  ('Cuadrar caja del turno', 'Revisar ventas en efectivo y pagos con tarjeta al cierre.', 'Rosa Quispe', 'Ventas y Atención', 'Alta', 'Pendiente', CURRENT_DATE + 1),
+  ('Preparar la vitrina de panes', 'Organizar los productos y atender los pedidos de mostrador.', 'Mario Huamán', 'Ventas y Atención', 'Media', 'En progreso', CURRENT_DATE + 1),
+  ('Publicar promoción de desayuno', 'Compartir en redes el combo de café y pan recién horneado.', 'Mario Huamán', 'Marketing y Promoción', 'Media', 'Pendiente', CURRENT_DATE + 2),
+  ('Fotografiar los panes especiales', 'Tomar fotos para anunciar los productos de temporada.', 'Rosa Quispe', 'Marketing y Promoción', 'Baja', 'Pendiente', CURRENT_DATE + 3),
+  ('Limpiar el horno', 'Retirar residuos y limpiar el horno al terminar la producción.', 'Rosa Quispe', 'Mantenimiento y Limpieza', 'Alta', 'Pendiente', CURRENT_DATE + 1),
+  ('Desinfectar superficies de trabajo', 'Limpiar mesas, utensilios y mostrador antes del siguiente turno.', 'Mario Huamán', 'Mantenimiento y Limpieza', 'Media', 'Pendiente', CURRENT_DATE + 1)
 ) AS ejemplo(titulo, descripcion, responsable, categoria, prioridad, estado, fecha_limite)
 WHERE NOT EXISTS (SELECT 1 FROM tareas);
 

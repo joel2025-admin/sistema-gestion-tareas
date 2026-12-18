@@ -24,8 +24,8 @@ async function iniciarSesion(agent, correo = 'admin@negocio.com', contrasena = '
 beforeEach(async () => {
   repositorio = crearRepositorioMemoria();
   await repositorio.crear({ titulo: 'Pedir harina', descripcion: 'Proveedor local', usuario_id: 2, categoria: 'Compras y Proveedores', prioridad: 'Alta', estado: 'Pendiente', fecha_limite: null });
-  await repositorio.crear({ titulo: 'Limpiar horno', descripcion: '', usuario_id: 3, categoria: 'Mantenimiento', prioridad: 'Baja', estado: 'En progreso', fecha_limite: '2030-01-15' });
-  await repositorio.crear({ titulo: 'Cerrar caja', descripcion: '', usuario_id: 2, categoria: 'Administración', prioridad: 'Media', estado: 'Completada', fecha_limite: null });
+  await repositorio.crear({ titulo: 'Limpiar horno', descripcion: '', usuario_id: 3, categoria: 'Mantenimiento y Limpieza', prioridad: 'Baja', estado: 'En progreso', fecha_limite: '2030-01-15' });
+  await repositorio.crear({ titulo: 'Cerrar caja', descripcion: '', usuario_id: 2, categoria: 'Ventas y Atención', prioridad: 'Media', estado: 'Completada', fecha_limite: null });
   app = crearAppPrueba(repositorio);
   cliente = request.agent(app);
   const login = await iniciarSesion(cliente);
@@ -113,7 +113,7 @@ describe('GET /api/tareas', () => {
     expect((await cliente.get('/api/tareas?q=ana')).body.total).toBe(2);
     expect((await cliente.get('/api/tareas?q=mantenimiento')).body.total).toBe(1);
     expect((await cliente.get('/api/tareas?q=ana&estado=Completada')).body.total).toBe(1);
-    expect((await cliente.get('/api/tareas?categoria=Mantenimiento')).body.total).toBe(1);
+    expect((await cliente.get('/api/tareas?categoria=Mantenimiento%20y%20Limpieza')).body.total).toBe(1);
   });
   it('rechaza filtros inválidos', async () => {
     const r = await cliente.get('/api/tareas?estado=Inexistente');
@@ -127,15 +127,15 @@ describe('POST /api/tareas', () => {
     const r = await cliente.post('/api/tareas').send({ titulo: 'Nueva tarea' });
     expect(r.status).toBe(201);
     expect(r.body.mensaje).toBe('Tarea creada correctamente');
-    expect(r.body.tarea).toMatchObject({ titulo: 'Nueva tarea', categoria: 'Operaciones', prioridad: 'Media', estado: 'Pendiente' });
+    expect(r.body.tarea).toMatchObject({ titulo: 'Nueva tarea', categoria: 'Producción', prioridad: 'Media', estado: 'Pendiente' });
   });
   it('guarda y filtra una categoría elegida', async () => {
     const creada = await cliente.post('/api/tareas').send({
-      titulo: 'Preparar campaña', categoria: 'Ventas y Promoción',
+      titulo: 'Preparar campaña', categoria: 'Marketing y Promoción',
     });
     expect(creada.status).toBe(201);
-    expect(creada.body.tarea.categoria).toBe('Ventas y Promoción');
-    expect((await cliente.get('/api/tareas?categoria=Ventas%20y%20Promoci%C3%B3n')).body.total).toBe(1);
+    expect(creada.body.tarea.categoria).toBe('Marketing y Promoción');
+    expect((await cliente.get('/api/tareas?categoria=Marketing%20y%20Promoci%C3%B3n')).body.total).toBe(1);
   });
   it('devuelve 400 con el detalle de los errores', async () => {
     const r = await cliente.post('/api/tareas').send({ prioridad: 'Urgente', fecha_limite: '31/12/2030' });
@@ -152,11 +152,11 @@ describe('POST /api/tareas', () => {
 describe('PUT, PATCH y DELETE', () => {
   it('actualiza una tarea completa', async () => {
     const r = await cliente.put('/api/tareas/1').send({
-      titulo: 'Pedir harina y azúcar', categoria: 'Mantenimiento', prioridad: 'Media', estado: 'En progreso',
+      titulo: 'Pedir harina y azúcar', categoria: 'Mantenimiento y Limpieza', prioridad: 'Media', estado: 'En progreso',
     });
     expect(r.status).toBe(200);
     expect(r.body.tarea).toMatchObject({
-      titulo: 'Pedir harina y azúcar', categoria: 'Mantenimiento', estado: 'En progreso',
+      titulo: 'Pedir harina y azúcar', categoria: 'Mantenimiento y Limpieza', estado: 'En progreso',
     });
   });
   it('valida y responde 404 en PUT', async () => {

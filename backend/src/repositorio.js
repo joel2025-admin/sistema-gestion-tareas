@@ -32,14 +32,14 @@ export function crearRepositorioPostgres(pool) {
         CREATE TABLE IF NOT EXISTS estados (nombre VARCHAR(20) PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS prioridades (nombre VARCHAR(10) PRIMARY KEY);
         INSERT INTO categorias (nombre) VALUES
-          ('Operaciones'), ('Compras y Proveedores'), ('Ventas y Promoción'), ('Mantenimiento'), ('Administración')
+          ('Producción'), ('Compras y Proveedores'), ('Ventas y Atención'), ('Marketing y Promoción'), ('Mantenimiento y Limpieza')
           ON CONFLICT (nombre) DO NOTHING;
         INSERT INTO estados (nombre) VALUES ('Pendiente'), ('En progreso'), ('Completada')
           ON CONFLICT (nombre) DO NOTHING;
         INSERT INTO prioridades (nombre) VALUES ('Baja'), ('Media'), ('Alta')
           ON CONFLICT (nombre) DO NOTHING;
 
-        ALTER TABLE tareas ADD COLUMN IF NOT EXISTS categoria VARCHAR(40) NOT NULL DEFAULT 'Operaciones';
+        ALTER TABLE tareas ADD COLUMN IF NOT EXISTS categoria VARCHAR(40) NOT NULL DEFAULT 'Producción';
         ALTER TABLE tareas ADD COLUMN IF NOT EXISTS usuario_id INTEGER;
         ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS correo VARCHAR(254);
         ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS contrasena_hash TEXT;
@@ -52,6 +52,17 @@ export function crearRepositorioPostgres(pool) {
         SET usuario_id = u.id
         FROM usuarios AS u
         WHERE t.usuario_id IS NULL AND t.responsable = u.nombre;
+        ALTER TABLE tareas DROP CONSTRAINT IF EXISTS chk_tareas_categoria;
+        UPDATE tareas SET categoria = CASE categoria
+          WHEN 'Operaciones' THEN 'Producción'
+          WHEN 'Ventas y Promoción' THEN 'Marketing y Promoción'
+          WHEN 'Mantenimiento' THEN 'Mantenimiento y Limpieza'
+          WHEN 'Administración' THEN 'Ventas y Atención'
+          ELSE categoria
+        END;
+        ALTER TABLE tareas ALTER COLUMN categoria SET DEFAULT 'Producción';
+        DELETE FROM categorias
+        WHERE nombre NOT IN ('Producción', 'Compras y Proveedores', 'Ventas y Atención', 'Marketing y Promoción', 'Mantenimiento y Limpieza');
         INSERT INTO usuarios (nombre, correo, contrasena_hash, rol) VALUES
           ('Administración', 'admin@negocio.com', '$2b$12$ij2u842Sg4TNbNqDQg9aAupDSdi/U1tb2y4rgZp9ywjvXpwwzk2vy', 'administrador'),
           ('Rosa Quispe', 'rosa@negocio.com', '$2b$12$hPBAuYYr5R8uk9fpeEvg8.fqX3rm1FSQ3D7m.ZslzExyVGPcu72Pi', 'empleado'),
@@ -68,13 +79,8 @@ export function crearRepositorioPostgres(pool) {
           IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_usuarios_rol' AND conrelid = 'usuarios'::regclass) THEN
             ALTER TABLE usuarios ADD CONSTRAINT chk_usuarios_rol CHECK (rol IN ('administrador', 'empleado'));
           END IF;
-          IF NOT EXISTS (
-            SELECT 1 FROM pg_constraint
-            WHERE conname = 'chk_tareas_categoria' AND conrelid = 'tareas'::regclass
-          ) THEN
-            ALTER TABLE tareas ADD CONSTRAINT chk_tareas_categoria
-              CHECK (categoria IN ('Operaciones', 'Compras y Proveedores', 'Ventas y Promoción', 'Mantenimiento', 'Administración'));
-          END IF;
+          ALTER TABLE tareas ADD CONSTRAINT chk_tareas_categoria
+            CHECK (categoria IN ('Producción', 'Compras y Proveedores', 'Ventas y Atención', 'Marketing y Promoción', 'Mantenimiento y Limpieza'));
           IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_tareas_categoria' AND conrelid = 'tareas'::regclass) THEN
             ALTER TABLE tareas ADD CONSTRAINT fk_tareas_categoria FOREIGN KEY (categoria) REFERENCES categorias(nombre);
           END IF;

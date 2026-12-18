@@ -15,7 +15,7 @@ describe('validarCredenciales', () => {
 describe('validarTarea', () => {
   it('aplica valores por defecto y recorta espacios', () => {
     expect(validarTarea({ titulo: '  Hola  ' })).toEqual({
-      titulo: 'Hola', descripcion: '', usuario_id: null, categoria: 'Operaciones',
+      titulo: 'Hola', descripcion: '', usuario_id: null, categoria: 'Producción',
       prioridad: 'Media', estado: 'Pendiente', fecha_limite: null,
     });
   });
@@ -41,7 +41,7 @@ describe('otras validaciones', () => {
     expect(validarFiltros({ q: '  luz ' })).toEqual({
       estado: undefined, prioridad: undefined, categoria: undefined, q: 'luz',
     });
-    expect(validarFiltros({ categoria: 'Mantenimiento' }).categoria).toBe('Mantenimiento');
+    expect(validarFiltros({ categoria: 'Mantenimiento y Limpieza' }).categoria).toBe('Mantenimiento y Limpieza');
     expect(() => validarFiltros({ estado: 'x' })).toThrow();
     expect(() => validarFiltros({ categoria: 'x' })).toThrow();
   });

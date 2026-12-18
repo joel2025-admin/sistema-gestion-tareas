@@ -4,11 +4,11 @@ const $ = (id) => document.getElementById(id);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const ESTADOS = ['Pendiente', 'En progreso', 'Completada'];
 const CATEGORIAS = [
-  'Operaciones',
+  'Producción',
   'Compras y Proveedores',
-  'Ventas y Promoción',
-  'Mantenimiento',
-  'Administración',
+  'Ventas y Atención',
+  'Marketing y Promoción',
+  'Mantenimiento y Limpieza',
 ];
 
 const el = {

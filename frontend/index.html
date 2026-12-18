@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sistema de gestión de tareas</title>
+  <title>Panadería La Casita Del Pan</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main id="pantalla-login" class="pantalla-login" hidden>
     <section class="tarjeta-login" aria-labelledby="titulo-login">
-      <span class="marca-icono login-marca" aria-hidden="true">T</span>
-      <span class="sobretitulo">ESPACIO DE TRABAJO</span>
+      <span class="marca-icono login-marca" aria-hidden="true">P</span>
+      <span class="sobretitulo">PANADERÍA LA CASITA DEL PAN</span>
       <h1 id="titulo-login">Bienvenido de nuevo</h1>
       <p class="login-descripcion">Inicia sesión para continuar con tus tareas.</p>
       <form id="form-login" novalidate>
@@ -27,9 +27,9 @@
   <div id="app-shell" hidden>
   <header class="cabecera">
     <div class="contenedor">
-      <div class="marca"><span class="marca-icono" aria-hidden="true">T</span><div>
-          <h1>Sistema de gestión de tareas</h1>
-          <p>Organiza el trabajo diario de tu negocio en un solo lugar.</p>
+      <div class="marca"><span class="marca-icono" aria-hidden="true">P</span><div>
+          <h1>Panadería La Casita Del Pan</h1>
+          <p>Gestión de tareas de producción, ventas y atención</p>
         </div></div>
       <div class="sesion-usuario">
         <div class="sesion-identidad"><strong id="nombre-usuario"></strong><span id="rol-usuario"></span></div>
@@ -99,11 +99,11 @@
 
           <label for="categoria">Categoría</label>
           <select id="categoria">
-            <option>Operaciones</option>
+            <option>Producción</option>
             <option>Compras y Proveedores</option>
-            <option>Ventas y Promoción</option>
-            <option>Mantenimiento</option>
-            <option>Administración</option>
+            <option>Ventas y Atención</option>
+            <option>Marketing y Promoción</option>
+            <option>Mantenimiento y Limpieza</option>
           </select>
 
           <div class="fila">
@@ -158,8 +158,8 @@
             <label for="filtro-categoria">Categoría</label>
             <select id="filtro-categoria">
               <option value="">Todas</option>
-              <option>Operaciones</option><option>Compras y Proveedores</option><option>Ventas y Promoción</option>
-              <option>Mantenimiento</option><option>Administración</option>
+              <option>Producción</option><option>Compras y Proveedores</option><option>Ventas y Atención</option>
+              <option>Marketing y Promoción</option><option>Mantenimiento y Limpieza</option>
             </select>
           </div>
         </div>

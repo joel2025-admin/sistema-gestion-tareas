@@ -4,11 +4,11 @@ import { ErrorHttp } from './errores.js';
 export const PRIORIDADES = ['Baja', 'Media', 'Alta'];
 export const ESTADOS = ['Pendiente', 'En progreso', 'Completada'];
 export const CATEGORIAS = [
-  'Operaciones',
+  'Producción',
   'Compras y Proveedores',
-  'Ventas y Promoción',
-  'Mantenimiento',
-  'Administración',
+  'Ventas y Atención',
+  'Marketing y Promoción',
+  'Mantenimiento y Limpieza',
 ];
 
 const esTexto = (v) => typeof v === 'string';
@@ -57,7 +57,7 @@ export function validarTarea(cuerpo) {
     }
   }
 
-  const categoria = cuerpo.categoria ?? 'Operaciones';
+  const categoria = cuerpo.categoria ?? 'Producción';
   if (!CATEGORIAS.includes(categoria)) {
     errores.push(`La categoría debe ser una de: ${CATEGORIAS.join(', ')}`);
   }
