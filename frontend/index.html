@@ -9,24 +9,37 @@
 <body>
   <header class="cabecera">
     <div class="contenedor">
-      <h1>Sistema de gestión de tareas</h1>
-      <p>Puesto de trabajo digital de tu negocio: organiza qué hay que hacer, quién lo hace y para cuándo.</p>
+      <div class="marca"><span class="marca-icono" aria-hidden="true">T</span><div>
+        <h1>Sistema de gestión de tareas</h1>
+        <p>Organiza el trabajo diario de tu negocio en un solo lugar.</p>
+      </div></div>
     </div>
   </header>
 
   <main class="contenedor">
     <section class="resumen" aria-label="Resumen de tareas">
-      <div class="barra-avance" id="barra-avance" role="img" aria-label="Distribución de tareas por estado">
-        <span class="seg seg-completada" id="seg-completada"></span>
-        <span class="seg seg-progreso" id="seg-progreso"></span>
-        <span class="seg seg-pendiente" id="seg-pendiente"></span>
+      <div class="resumen-principal">
+        <div class="resumen-titulo"><span class="sobretitulo">PANEL DE CONTROL</span><h2>Rendimiento</h2></div>
+        <dl class="metricas">
+          <div><dt>Total de tareas</dt><dd id="m-total">0</dd></div>
+          <div class="m-pendiente"><dt>Pendientes</dt><dd id="m-pendientes">0</dd></div>
+          <div class="m-progreso"><dt>En progreso</dt><dd id="m-progreso">0</dd></div>
+          <div class="m-completada"><dt>Completadas</dt><dd id="m-completadas">0</dd></div>
+        </dl>
       </div>
-      <dl class="metricas">
-        <div><dt>Total de tareas</dt><dd id="m-total">0</dd></div>
-        <div class="m-pendiente"><dt>Pendientes</dt><dd id="m-pendientes">0</dd></div>
-        <div class="m-progreso"><dt>En progreso</dt><dd id="m-progreso">0</dd></div>
-        <div class="m-completada"><dt>Completadas</dt><dd id="m-completadas">0</dd></div>
-      </dl>
+      <figure class="grafica">
+        <figcaption>Estado de tareas</figcaption>
+        <div class="grafica-estado">
+          <div id="grafica-estados" class="anillo" role="img" aria-label="Distribución de tareas por estado">
+            <span id="total-anillo">0</span>
+          </div>
+          <ul id="leyenda-estados" class="leyenda"></ul>
+        </div>
+      </figure>
+      <figure class="grafica">
+        <figcaption>Tareas por categoría</figcaption>
+        <div id="grafica-categorias" class="barras-categoria"></div>
+      </figure>
     </section>
 
     <div id="banner-error" class="banner-error" role="alert" hidden>
@@ -35,7 +48,7 @@
     </div>
 
     <div class="disposicion">
-      <aside class="panel" aria-labelledby="titulo-formulario">
+      <aside class="panel panel-formulario" aria-labelledby="titulo-formulario">
         <h2 id="titulo-formulario">Nueva tarea</h2>
         <form id="form-tarea" novalidate>
           <input type="hidden" id="tarea-id">
@@ -47,6 +60,15 @@
 
           <label for="responsable">Responsable</label>
           <input type="text" id="responsable" maxlength="100" placeholder="Nombre de la persona a cargo">
+
+          <label for="categoria">Categoría</label>
+          <select id="categoria">
+            <option>Operaciones</option>
+            <option>Compras y Proveedores</option>
+            <option>Ventas y Promoción</option>
+            <option>Mantenimiento</option>
+            <option>Administración</option>
+          </select>
 
           <div class="fila">
             <div>
@@ -76,7 +98,9 @@
       </aside>
 
       <section class="panel" aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista">Tareas</h2>
+        <div class="titulo-lista"><div><span class="sobretitulo">ORGANIZACIÓN</span><h2 id="titulo-lista">Tareas</h2></div>
+          <span id="contador-tareas" class="contador-tareas">0 tareas</span>
+        </div>
         <div class="filtros">
           <div class="campo-buscar">
             <label for="buscar">Buscar</label>
@@ -92,6 +116,14 @@
             <label for="filtro-prioridad">Prioridad</label>
             <select id="filtro-prioridad">
               <option value="">Todas</option><option>Alta</option><option>Media</option><option>Baja</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtro-categoria">Categoría</label>
+            <select id="filtro-categoria">
+              <option value="">Todas</option>
+              <option>Operaciones</option><option>Compras y Proveedores</option><option>Ventas y Promoción</option>
+              <option>Mantenimiento</option><option>Administración</option>
             </select>
           </div>
         </div>

@@ -3,18 +3,28 @@ const API = '/api/tareas';
 const $ = (id) => document.getElementById(id);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const ESTADOS = ['Pendiente', 'En progreso', 'Completada'];
+const CATEGORIAS = [
+  'Operaciones',
+  'Compras y Proveedores',
+  'Ventas y Promoción',
+  'Mantenimiento',
+  'Administración',
+];
 
 const el = {
   lista: $('lista-tareas'), cargando: $('cargando'), vacio: $('vacio'),
   banner: $('banner-error'), textoError: $('texto-error'), reintentar: $('btn-reintentar'),
   form: $('form-tarea'), tituloForm: $('titulo-formulario'), errores: $('errores-formulario'),
   guardar: $('btn-guardar'), cancelar: $('btn-cancelar'), idTarea: $('tarea-id'),
-  buscar: $('buscar'), fEstado: $('filtro-estado'), fPrioridad: $('filtro-prioridad'), toast: $('toast'),
+  buscar: $('buscar'), fEstado: $('filtro-estado'), fPrioridad: $('filtro-prioridad'),
+  fCategoria: $('filtro-categoria'), graficaEstados: $('grafica-estados'),
+  leyendaEstados: $('leyenda-estados'), graficaCategorias: $('grafica-categorias'),
+  totalAnillo: $('total-anillo'), contador: $('contador-tareas'), toast: $('toast'),
 };
-const campos = ['titulo', 'descripcion', 'responsable', 'prioridad', 'estado', 'fecha_limite'];
+const campos = ['titulo', 'descripcion', 'responsable', 'categoria', 'prioridad', 'estado', 'fecha_limite'];
 
 let tareasVisibles = [];
-let temporizadorBusqueda;
+let tareasTodas = [];
 let temporizadorToast;
 
 const esc = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => (
@@ -33,6 +43,9 @@ function hoyLocal() {
 
 // Llamada a la API con manejo uniforme de errores (de red, del servidor y de validación).
 async function solicitar(url, opciones = {}) {
+  if (window.location.protocol === 'file:') {
+    throw new Error('Abre la aplicación en http://localhost:8080; no abras el archivo index.html directamente.');
+  }
   let respuesta;
   try {
     respuesta = await fetch(url, {
@@ -67,10 +80,38 @@ function actualizarMetricas(todas) {
   $('m-pendientes').textContent = pend;
   $('m-progreso').textContent = prog;
   $('m-completadas').textContent = comp;
-  const pct = (n) => (total ? `${(n / total) * 100}%` : '0%');
-  $('seg-completada').style.width = pct(comp);
-  $('seg-progreso').style.width = pct(prog);
-  $('seg-pendiente').style.width = pct(pend);
+  el.totalAnillo.textContent = total;
+
+  let acumulado = 0;
+  const colores = ['var(--pendiente)', 'var(--progreso)', 'var(--completada)'];
+  const porEstado = ESTADOS.map((estado, indice) => {
+    const cantidad = cuenta(estado);
+    const inicio = total ? (acumulado / total) * 100 : 0;
+    acumulado += cantidad;
+    const fin = total ? (acumulado / total) * 100 : 0;
+    return { estado, cantidad, color: colores[indice], inicio, fin };
+  });
+  const tramos = porEstado.map((item) => `${item.color} ${item.inicio}% ${item.fin}%`).join(', ');
+  el.graficaEstados.style.background = total
+    ? `conic-gradient(${tramos})`
+    : 'conic-gradient(var(--borde) 0% 100%)';
+  el.graficaEstados.setAttribute(
+    'aria-label',
+    `Distribución de ${total} tareas: ${porEstado.map((item) => `${item.cantidad} ${item.estado.toLowerCase()}`).join(', ')}`,
+  );
+  el.leyendaEstados.innerHTML = porEstado.map((item, indice) => `
+    <li><span class="punto-leyenda estado-${['pendiente', 'progreso', 'completada'][indice]}"></span>
+      <span>${esc(item.estado)}</span><strong>${item.cantidad}</strong></li>
+  `).join('');
+
+  el.graficaCategorias.innerHTML = CATEGORIAS.map((categoria) => {
+    const cantidad = todas.filter((t) => t.categoria === categoria).length;
+    const porcentaje = total ? (cantidad / total) * 100 : 0;
+    return `<div class="barra-categoria">
+      <div class="barra-categoria-texto"><span>${esc(categoria)}</span><strong>${cantidad}</strong></div>
+      <div class="barra-fondo"><span style="width:${porcentaje}%"></span></div>
+    </div>`;
+  }).join('');
 }
 
 function dibujarLista() {
@@ -81,16 +122,18 @@ function dibujarLista() {
     return `
       <li class="tarea prio-${t.prioridad.toLowerCase()}${t.estado === 'Completada' ? ' completada' : ''}" data-id="${t.id}">
         <div class="tarea-cabecera">
-          <h3 class="tarea-titulo">${esc(t.titulo)}</h3>
-          <span class="etiqueta">Prioridad ${esc(t.prioridad.toLowerCase())}</span>
+          <div class="tarea-identidad"><h3 class="tarea-titulo">${esc(t.titulo)}</h3>
+            <span class="categoria-tarea">${esc(t.categoria)}</span></div>
+          <span class="etiqueta prio-etiqueta prio-${t.prioridad.toLowerCase()}">${esc(t.prioridad)}</span>
         </div>
         ${t.descripcion ? `<p class="tarea-desc">${esc(t.descripcion)}</p>` : ''}
         <p class="tarea-meta">
-          <span>Responsable: ${esc(t.responsable) || 'Sin asignar'}</span>
-          <span class="${vencida ? 'vencida' : ''}">${t.fecha_limite ? `${vencida ? 'Venció el' : 'Vence el'} ${formatoFecha(t.fecha_limite)}` : 'Sin fecha límite'}</span>
+          <span><span class="meta-label">Responsable</span> ${esc(t.responsable) || 'Sin asignar'}</span>
+          <span class="${vencida ? 'vencida' : ''}"><span class="meta-label">${t.fecha_limite ? (vencida ? 'Venció' : 'Vence') : 'Fecha límite'}</span>
+            ${t.fecha_limite ? formatoFecha(t.fecha_limite) : 'Sin fecha'}</span>
         </p>
         <div class="tarea-acciones">
-          <select data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
+          <select class="selector-estado" data-accion="estado" aria-label="Cambiar estado de «${esc(t.titulo)}»">${opciones}</select>
           <button type="button" class="btn btn-secundario btn-chico" data-accion="editar">Editar</button>
           <button type="button" class="btn btn-peligro btn-chico" data-accion="eliminar">Eliminar</button>
         </div>
@@ -98,18 +141,29 @@ function dibujarLista() {
   }).join('');
 }
 
+function aplicarFiltros() {
+  const texto = el.buscar.value.trim().toLocaleLowerCase('es');
+  tareasVisibles = tareasTodas.filter((tarea) => {
+    const coincideTexto = !texto
+      || [tarea.titulo, tarea.descripcion, tarea.responsable, tarea.categoria]
+        .some((valor) => String(valor ?? '').toLocaleLowerCase('es').includes(texto));
+    return coincideTexto
+      && (!el.fEstado.value || tarea.estado === el.fEstado.value)
+      && (!el.fPrioridad.value || tarea.prioridad === el.fPrioridad.value)
+      && (!el.fCategoria.value || tarea.categoria === el.fCategoria.value);
+  });
+  el.contador.textContent = `${tareasVisibles.length} ${tareasVisibles.length === 1 ? 'tarea' : 'tareas'}`;
+  dibujarLista();
+}
+
 async function cargar() {
   el.cargando.hidden = false;
   el.vacio.hidden = true;
-  const params = new URLSearchParams();
-  if (el.buscar.value.trim()) params.set('q', el.buscar.value.trim());
-  if (el.fEstado.value) params.set('estado', el.fEstado.value);
-  if (el.fPrioridad.value) params.set('prioridad', el.fPrioridad.value);
   try {
-    const [filtradas, todas] = await Promise.all([solicitar(`${API}?${params}`), solicitar(API)]);
-    tareasVisibles = filtradas.tareas;
-    actualizarMetricas(todas.tareas);
-    dibujarLista();
+    const respuesta = await solicitar(API);
+    tareasTodas = respuesta.tareas;
+    actualizarMetricas(tareasTodas);
+    aplicarFiltros();
     el.banner.hidden = true;
   } catch (error) {
     el.textoError.textContent = error.message;
@@ -206,11 +260,9 @@ el.lista.addEventListener('change', (evento) => {
   if (tarea) cambiarEstado(tarea, selector.value);
 });
 
-el.buscar.addEventListener('input', () => {
-  clearTimeout(temporizadorBusqueda);
-  temporizadorBusqueda = setTimeout(cargar, 300);
-});
-el.fEstado.addEventListener('change', cargar);
-el.fPrioridad.addEventListener('change', cargar);
+el.buscar.addEventListener('input', aplicarFiltros);
+el.fEstado.addEventListener('change', aplicarFiltros);
+el.fPrioridad.addEventListener('change', aplicarFiltros);
+el.fCategoria.addEventListener('change', aplicarFiltros);
 
 cargar();

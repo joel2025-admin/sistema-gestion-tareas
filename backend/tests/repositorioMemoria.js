@@ -8,11 +8,13 @@ export function crearRepositorioMemoria({ fallaConexion = false } = {}) {
     async verificarConexion() {
       if (fallaConexion) throw new Error('Base de datos no disponible');
     },
-    async listar({ estado, prioridad, q } = {}) {
+    async listar({ estado, prioridad, categoria, q } = {}) {
       const texto = q?.toLowerCase();
       return tareas
-        .filter((t) => (!estado || t.estado === estado) && (!prioridad || t.prioridad === prioridad))
-        .filter((t) => !texto || [t.titulo, t.descripcion, t.responsable].some((c) => c.toLowerCase().includes(texto)))
+        .filter((t) => (!estado || t.estado === estado) && (!prioridad || t.prioridad === prioridad)
+          && (!categoria || t.categoria === categoria))
+        .filter((t) => !texto || [t.titulo, t.descripcion, t.responsable, t.categoria]
+          .some((c) => c.toLowerCase().includes(texto)))
         .map(copia);
     },
     async obtener(id) {

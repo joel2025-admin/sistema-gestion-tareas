@@ -3,6 +3,13 @@ import { ErrorHttp } from './errores.js';
 
 export const PRIORIDADES = ['Baja', 'Media', 'Alta'];
 export const ESTADOS = ['Pendiente', 'En progreso', 'Completada'];
+export const CATEGORIAS = [
+  'Operaciones',
+  'Compras y Proveedores',
+  'Ventas y Promoción',
+  'Mantenimiento',
+  'Administración',
+];
 
 const esTexto = (v) => typeof v === 'string';
 
@@ -32,6 +39,11 @@ export function validarTarea(cuerpo) {
   if (!esTexto(responsable)) errores.push('El responsable debe ser texto');
   else if (responsable.length > 100) errores.push('El responsable no puede superar los 100 caracteres');
 
+  const categoria = cuerpo.categoria ?? 'Operaciones';
+  if (!CATEGORIAS.includes(categoria)) {
+    errores.push(`La categoría debe ser una de: ${CATEGORIAS.join(', ')}`);
+  }
+
   const prioridad = cuerpo.prioridad ?? 'Media';
   if (!PRIORIDADES.includes(prioridad)) {
     errores.push(`La prioridad debe ser una de: ${PRIORIDADES.join(', ')}`);
@@ -47,7 +59,7 @@ export function validarTarea(cuerpo) {
   }
 
   if (errores.length > 0) throw new ErrorHttp(400, 'Los datos enviados no son válidos', errores);
-  return { titulo, descripcion, responsable, prioridad, estado, fecha_limite: fechaLimite };
+  return { titulo, descripcion, responsable, categoria, prioridad, estado, fecha_limite: fechaLimite };
 }
 
 export function validarEstado(cuerpo) {
@@ -61,7 +73,7 @@ export function validarEstado(cuerpo) {
 }
 
 export function validarFiltros(consulta) {
-  const { estado, prioridad, q } = consulta;
+  const { estado, prioridad, categoria, q } = consulta;
   const errores = [];
   if (estado !== undefined && estado !== '' && !ESTADOS.includes(estado)) {
     errores.push(`El filtro de estado debe ser uno de: ${ESTADOS.join(', ')}`);
@@ -69,11 +81,15 @@ export function validarFiltros(consulta) {
   if (prioridad !== undefined && prioridad !== '' && !PRIORIDADES.includes(prioridad)) {
     errores.push(`El filtro de prioridad debe ser uno de: ${PRIORIDADES.join(', ')}`);
   }
+  if (categoria !== undefined && categoria !== '' && !CATEGORIAS.includes(categoria)) {
+    errores.push(`El filtro de categoría debe ser una de: ${CATEGORIAS.join(', ')}`);
+  }
   if (q !== undefined && !esTexto(q)) errores.push('El texto de búsqueda no es válido');
   if (errores.length > 0) throw new ErrorHttp(400, 'Los filtros indicados no son válidos', errores);
   return {
     estado: estado || undefined,
     prioridad: prioridad || undefined,
+    categoria: categoria || undefined,
     q: q && q.trim() !== '' ? q.trim().slice(0, 100) : undefined,
   };
 }

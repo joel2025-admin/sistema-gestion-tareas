@@ -6,9 +6,9 @@ import { crearRepositorioMemoria } from './repositorioMemoria.js';
 let app;
 beforeEach(async () => {
   const repositorio = crearRepositorioMemoria();
-  await repositorio.crear({ titulo: 'Pedir harina', descripcion: 'Proveedor local', responsable: 'Ana', prioridad: 'Alta', estado: 'Pendiente', fecha_limite: null });
-  await repositorio.crear({ titulo: 'Limpiar horno', descripcion: '', responsable: 'Luis', prioridad: 'Baja', estado: 'En progreso', fecha_limite: '2030-01-15' });
-  await repositorio.crear({ titulo: 'Cerrar caja', descripcion: '', responsable: 'Ana', prioridad: 'Media', estado: 'Completada', fecha_limite: null });
+  await repositorio.crear({ titulo: 'Pedir harina', descripcion: 'Proveedor local', responsable: 'Ana', categoria: 'Compras y Proveedores', prioridad: 'Alta', estado: 'Pendiente', fecha_limite: null });
+  await repositorio.crear({ titulo: 'Limpiar horno', descripcion: '', responsable: 'Luis', categoria: 'Mantenimiento', prioridad: 'Baja', estado: 'En progreso', fecha_limite: '2030-01-15' });
+  await repositorio.crear({ titulo: 'Cerrar caja', descripcion: '', responsable: 'Ana', categoria: 'Administración', prioridad: 'Media', estado: 'Completada', fecha_limite: null });
   app = crearApp({ repositorio });
 });
 
@@ -35,7 +35,9 @@ describe('GET /api/tareas', () => {
     expect((await request(app).get('/api/tareas?estado=En progreso')).body.total).toBe(1);
     expect((await request(app).get('/api/tareas?prioridad=Alta')).body.tareas[0].titulo).toBe('Pedir harina');
     expect((await request(app).get('/api/tareas?q=ana')).body.total).toBe(2);
+    expect((await request(app).get('/api/tareas?q=mantenimiento')).body.total).toBe(1);
     expect((await request(app).get('/api/tareas?q=ana&estado=Completada')).body.total).toBe(1);
+    expect((await request(app).get('/api/tareas?categoria=Mantenimiento')).body.total).toBe(1);
   });
   it('rechaza filtros inválidos', async () => {
     const r = await request(app).get('/api/tareas?estado=Inexistente');
@@ -49,7 +51,15 @@ describe('POST /api/tareas', () => {
     const r = await request(app).post('/api/tareas').send({ titulo: 'Nueva tarea' });
     expect(r.status).toBe(201);
     expect(r.body.mensaje).toBe('Tarea creada correctamente');
-    expect(r.body.tarea).toMatchObject({ titulo: 'Nueva tarea', prioridad: 'Media', estado: 'Pendiente' });
+    expect(r.body.tarea).toMatchObject({ titulo: 'Nueva tarea', categoria: 'Operaciones', prioridad: 'Media', estado: 'Pendiente' });
+  });
+  it('guarda y filtra una categoría elegida', async () => {
+    const creada = await request(app).post('/api/tareas').send({
+      titulo: 'Preparar campaña', categoria: 'Ventas y Promoción',
+    });
+    expect(creada.status).toBe(201);
+    expect(creada.body.tarea.categoria).toBe('Ventas y Promoción');
+    expect((await request(app).get('/api/tareas?categoria=Ventas%20y%20Promoci%C3%B3n')).body.total).toBe(1);
   });
   it('devuelve 400 con el detalle de los errores', async () => {
     const r = await request(app).post('/api/tareas').send({ prioridad: 'Urgente', fecha_limite: '31/12/2030' });
@@ -65,9 +75,13 @@ describe('POST /api/tareas', () => {
 
 describe('PUT, PATCH y DELETE', () => {
   it('actualiza una tarea completa', async () => {
-    const r = await request(app).put('/api/tareas/1').send({ titulo: 'Pedir harina y azúcar', prioridad: 'Media', estado: 'En progreso' });
+    const r = await request(app).put('/api/tareas/1').send({
+      titulo: 'Pedir harina y azúcar', categoria: 'Mantenimiento', prioridad: 'Media', estado: 'En progreso',
+    });
     expect(r.status).toBe(200);
-    expect(r.body.tarea).toMatchObject({ titulo: 'Pedir harina y azúcar', estado: 'En progreso' });
+    expect(r.body.tarea).toMatchObject({
+      titulo: 'Pedir harina y azúcar', categoria: 'Mantenimiento', estado: 'En progreso',
+    });
   });
   it('valida y responde 404 en PUT', async () => {
     expect((await request(app).put('/api/tareas/1').send({})).status).toBe(400);
